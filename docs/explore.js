@@ -146,6 +146,34 @@ const studies = [
         text:`With ${h} units, these are the lowest errors attainable. Exact scores need 15 units on the left and ${rank} on the right. For the right task, ${code} units suffice to classify every triple correctly. ${family===0?'The group operation is associative.':'The two answers agree on just 1 in 16 triples.'}`};
     }
   },
+{
+    id:'transfer',code:'06b',title:'Table learning',report:'studies/06-training.md',
+    inputs:[option('order','Target expression',['(x ∗ y) ∗ z','x ∗ (y ∗ z)'],1),
+            option('pair','Models',['Product widths','Binary trees'],0),
+            option('fraction','Triples shown',['25%','50%','100%'],0),
+            option('measure','Measurement',['Test accuracy','Train accuracy','Test error','Train error'],0)],
+    method:'We trained on random subsets of the Mixed operation table with Adam for 600 updates. Each value averages 12 matched seeds at the indicated checkpoint. Test points were never shown in training. At 100% coverage the chart uses training metrics. Tree L and Tree R each learn a width-32 binary layer, use it twice, and receive no intermediate labels. The product models combine all three symbols at once. Error is squared vector error relative to a zero prediction. The horizontal axis spaces the recorded checkpoints evenly.',
+    file:'brackets_primary_summary.csv',
+    compute({order,pair,fraction,measure}){
+      const prefix=['left','right'][order]+['0.25','0.5','1.0'][fraction];
+      const names=pair?['Tree L','Tree R']:['Width 64','Width 256'];
+      const [a,b]=(pair?['treeL','treeR']:['64','256']).map(m=>research.transfer[prefix+m]);
+      const isTest=fraction!==2 && measure%2===0;
+      const accuracy=measure<2;
+      const col=(accuracy?1:3)+(isTest?1:0);
+      const rows=a.map((r,i)=>[r[0],r[col],b[i][col]]);
+      const fmt=v=>accuracy?(100*v).toFixed(2)+'%':(v<.001?v.toExponential(1):v.toFixed(4));
+      const last=rows.at(-1);
+      const location=isTest?'Unseen':'Training';
+      const text=fraction===2?'All triples were shown, so only training metrics are defined.':pair?
+        'Which pair the network combines first changes what it can learn. Both trees share a single set of weights across their two merges.':
+        'At 25% coverage, both widths get every training label right. The right-bracketed task exposes a large gap on unseen triples. At 50% the wider model recovers.';
+      return {rows,title:location+(accuracy?' accuracy':' squared error'),names,
+        axis:'Adam updates · recorded checkpoints',discrete:true,point:8,readOnly:true,unitScale:accuracy,adaptive:!accuracy,
+        stats:[[fmt(last[1]),names[0]+' · step 600'],[fmt(last[2]),names[1]+' · step 600']],
+        text:text+' Values are means over 12 starts on the Mixed operation.'};
+    }
+  },
   {
     id:'width',title:'Network width',report:'PILOT.md#4-how-far-can-initialization-predict-training',
     inputs:[labels,option('point','Inspect hidden units',['64','256','1,024','4,096'],0)],
@@ -198,7 +226,8 @@ function draw() {
   const dy = discrete && !result.unitScale ? Math.max(1,Math.ceil(max/4/(max>500?50:10))*(max>500?50:10)) : .25;
   const min = Math.min(...rows.map(r=>Math.min(r[1],r[2])));
   const low = result.log ? Math.floor(Math.log10(min)) : 0;
-  const high = result.log ? Math.max(low+1,Math.ceil(Math.log10(max))) : (result.ceiling || 4*dy);
+  const range = result.adaptive ? Math.ceil(max*4)/4 : result.ceiling;
+  const high = result.log ? Math.max(low+1,Math.ceil(Math.log10(max))) : (range || 4*dy);
   const lines = result.log ? Math.min(5,high-low) : 4;
   const logMark = z => {
     const power=Math.round(z);
@@ -261,7 +290,7 @@ function draw() {
       const slider = $(result.pointKey);
       slider.value = +slider.min+i*Number(slider.step);
       slider.dispatchEvent(new Event('input'));
-    } else if(discrete) $('inputs').querySelectorAll('[data-key="point"] button')[i].click();
+    } else if(discrete && !result.readOnly) $('inputs').querySelectorAll('[data-key="point"] button')[i].click();
     inspect(i);
   };
   svg.setAttribute('tabindex','0');
@@ -276,6 +305,14 @@ function draw() {
 }
 
 function update() {
+  if(study.id==='transfer'){
+    const opts=$('inputs').querySelectorAll('[data-key="measure"] button');
+    opts.forEach((btn,i)=>{btn.disabled=state.fraction===2 && i%2===0});
+    if(state.fraction===2 && state.measure%2===0){
+      ++state.measure;
+      opts.forEach((btn,i)=>btn.setAttribute('aria-pressed',i===state.measure));
+    }
+  }
   result=study.compute(state);
   $('chart-title').textContent=result.title;
   $('axis').textContent=result.axis;
@@ -293,7 +330,7 @@ function setStudy(next) {
   const box=active.getBoundingClientRect(), strip=$('tabs').getBoundingClientRect();
   if(box.left<strip.left || box.right>strip.right) $('tabs').scrollLeft+=box.left-strip.left-12;
   $('report').href=repo+study.report;
-  $('control-title').textContent=number<3?'Parameters':'Compare runs';
+  $('control-title').textContent=(number<3||study.id==='brackets')?'Parameters':'Compare runs';
   $('methods').open=false;
   $('method-body').innerHTML=`<p>${study.method}</p><a href="${repo+study.report}">Full study ↗</a>`+
     (study.file?`<a href="${repo}results/${study.file}">Raw measurements ↗</a>`:'');
