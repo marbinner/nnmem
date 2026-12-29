@@ -108,6 +108,15 @@ class VisionData(unittest.TestCase):
                 num,
             )
 
+    def test_convolutional_prefix(self):
+        rows = read_panel("vision_confirm_cnn.csv")
+        check_keys(rows, list(settings("cnn", "confirm")), 1, allow_prefix=True)
+        complete = [r for r in rows if r["dataset"] == "fashion"]
+        self.assertEqual(len(complete), 1024)
+        saved = read_panel("vision_confirm_cnn_fashion_summary.csv")
+        for a, b in zip(summary(complete), saved, strict=True):
+            self.assertEqual({k: str(v) for k, v in a.items()}, b)
+
     def test_censoring(self):
         rows = read_panel("vision_dev_mlp.csv")[:4]
         rows[0]["loss_epoch"] = "-1"
@@ -153,3 +162,43 @@ class SignChecks(unittest.TestCase):
         net = model("tanh_1_no", (1, 8, 8), 1)
         x = torch.randn((5, 1, 8, 8))
         torch.testing.assert_close(net(x), -net(-x))
+
+
+class NumericalIntervention(unittest.TestCase):
+    def test_first_minibatch(self):
+        from experiments.first_batch import summarize
+
+        rows = read_panel("first_batch.csv")
+        self.assertEqual(len(rows), 7808)
+        pairs = list(summarize(rows))
+        for a, b in zip(pairs, read_panel("first_batch_summary.csv"), strict=True):
+            self.assertEqual({k: str(v) for k, v in a.items()}, b)
+            if a["first_loss"] == "margin":
+                self.assertEqual(a["peak"], 0.0)
+            elif a["preprocessing"] == "center":
+                self.assertLess(a["peak"], 4e-6)
+            else:
+                self.assertGreater(a["peak"], 0.1)
+
+    @unittest.skipUnless(importlib.util.find_spec("torch"), "Optional CPU PyTorch")
+    def test_only_one_batch_can_change(self):
+        from experiments.first_batch import trial
+
+        rng = np.random.default_rng(8)
+        x = rng.normal(size=(16, 1, 3, 3))
+        y = rng.choice([-1.0, 1.0], len(x))
+        # Find the rows that would be seen in the first batch and keep those fixed.
+        import torch
+
+        seed = 6
+        first = torch.randperm(len(x), generator=torch.Generator().manual_seed(72000 + seed))[
+            :4
+        ].numpy()
+        xp = -x
+        yp = -y
+        xp[first] = x[first]
+        yp[first] = y[first]
+        rows = list(trial(x, y, xp, yp, seed, "float32", "bce", steps=(0, 1, 4, 8, 12)))
+        for r in rows:
+            for k in ("margin", "momentum", "weight"):
+                self.assertEqual(r[k], 0.0)

@@ -71,12 +71,25 @@ The exception used original CIFAR-10 inputs, seed 10015, SGD at 0.02 with moment
 | float64 | Binary cross entropy | 84 | 79 | $6.94\times10^{-18}$ | 8.813 |
 | float64 | Direct margin | Miss | Miss | 0 | 0 |
 
-The margin implementation gave identical weights, gradients and signed margins within each pair at every recorded step. Float64 alone moved the first recorded margin discrepancy over 0.1 from update 128 to 260. This particular example is highly sensitive to arithmetic. The replay changes the calculation repeatedly and was selected after seeing a discrepancy. The [next test](04-rounding-plan.md) changes just the first minibatch on new seeds.
+The margin implementation gave identical weights, gradients and signed margins within each pair at every recorded step. Float64 alone moved the first recorded margin discrepancy over 0.1 from update 128 to 260. This particular example is highly sensitive to arithmetic. The replay changes the calculation repeatedly and was selected after seeing a discrepancy. The [first-minibatch experiment](04-rounding.md) isolates the effect of changing just one update on 16 new seeds.
 
 ## Reproduction and scope
 
 Use the [protocol](04-confirmation-plan.md#reproduction) and CPU PyTorch 2.9.1. Raw images stay in the ignored local data directory. `python -m experiments.vision_grid mlp confirm --summarize` and `python -m experiments.vision_extend --check` require only the published numbers. Use `python -m experiments.vision_extend` for the longer training runs and `python -m experiments.odd_replay` for the [precision replay](../results/odd_replay.csv). `python -m unittest test_vision` rechecks the stored grid, summaries and control. Floating point paths, particularly in the replay, can depend on hardware and software.
 
-This report covers the fully connected portion of the 9,216-run plan. The separate 3,072-run convolutional comparison is in progress.
+## Convolutional follow-up and stopping point
+
+The 6,144-run fully connected grid is complete. The secondary 3,072-run convolutional grid stopped at the end of the first dataset for this report, before completing MNIST or starting CIFAR-10. The [raw prefix](../results/vision_confirm_cnn.csv) includes all 1,024 Fashion-MNIST fits and one unmatched MNIST run. The latter has no paired comparator and is excluded from all following estimates. The cutoff follows dataset order. The two remaining dataset comparisons are untested.
+
+On Fashion-MNIST, with the same uncentered ten-class Adam setting as the primary comparison, random signs yielded **1.023×** median paired speedup for a two-convolution ReLU network and **1.059×** with batch normalization. The corresponding MLP factor was 1.280×. In the table each cell gives strict random-sign wins, ties and losses for first passage to loss 0.1, with 16 pairs per cell. Binary targets are jointly flipped as in the MLP comparison.
+
+| Network | Optimizer | Binary raw | Binary centered | Ten classes raw | Ten classes centered |
+|---|---|---:|---:|---:|---:|
+| CNN | Adam | 8 / 3 / 5 | 11 / 1 / 4 | 10 / 1 / 5 | 15 / 0 / 1 |
+| CNN | Momentum | 13 / 0 / 3 | 13 / 0 / 3 | 13 / 1 / 2 | 13 / 1 / 2 |
+| CNN with batch normalization | Adam | 7 / 1 / 8 | 8 / 0 / 8 | 12 / 2 / 2 | 16 / 0 / 0 |
+| CNN with batch normalization | Momentum | 7 / 1 / 8 | 11 / 2 / 3 | 7 / 0 / 9 | 14 / 2 / 0 |
+
+Every original and random-sign run on Fashion-MNIST hit loss 0.1. [All 192 comparisons](../results/vision_confirm_cnn_fashion_summary.csv) include the other sign methods and both accuracy thresholds. Use `python -m experiments.vision_grid cnn confirm --summarize --fashion-only` for the saved prefix or omit `--summarize` to rerun the complete dataset separately.
 
 [Research findings](../README.md)

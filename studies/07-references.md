@@ -50,7 +50,7 @@ All models trained for 600 full-batch cross-entropy updates on the same 25% subs
 | Biased ReLU with momentum SGD | 3.11 | 68.63 | 80.92 | 75.81 | 0.702 |
 | One transformer block | 2.24 | 6.95 | 7.05 | 6.27 | 4.679 |
 
-All 432 fits achieved perfect training accuracy by step 456 and at step 600. A failure to fit the training set cannot explain these differences. The transformer has different embeddings, width and parameterization. Its result applies to this one training recipe. The cleanest comparison changes the biased one-layer model's activation alone. It motivates a [longer test and a swap at fixed parameters](07-activation-plan.md).
+All 432 fits achieved perfect training accuracy by step 456 and at step 600. A failure to fit the training set cannot explain these differences. The transformer has different embeddings, width and parameterization. Its result applies to this one training recipe. The cleanest comparison changes the biased one-layer model's activation alone. It motivates a [longer test and a swap at fixed parameters](07-activation.md).
 
 Here is the same comparison across tasks for **unseen-only residual accuracy**. All groups have order 16. Addition on four bits means coordinatewise addition modulo two. $D_8$ has eight elements. [Mixed R](06-parentheses.md) is Latin and nonassociative. The shuffle preserves label counts and breaks the line property.
 
@@ -87,6 +87,6 @@ This sampling scheme is a discrete form of [Latin hypercube sampling](https://do
 
 ## Reproduction
 
-Use PyTorch 2.9.1 CPU, NumPy and SciPy with one thread. Run `python -m experiments.references` and `python -m unittest test_references`. Use `--summarize` to validate the stored grid. [Checks](../test_references.py) enumerate all balanced lists at three symbols through three slots, compare the single-query and batched calculations and recompute the 36 summaries. The [next study](12-plan.md) asks whether any method, including one that chooses queries adaptively, can use fewer calls for a given worst-case error.
+Use PyTorch 2.9.1 CPU, NumPy and SciPy with one thread. Run `python -m experiments.references` and `python -m unittest test_references`. Use `--summarize` to validate the stored grid. [Checks](../test_references.py) enumerate all balanced lists at three symbols through three slots, compare the single-query and batched calculations and recompute the 36 summaries. [Study 12](12-budget.md) gives the sharp worst-case risk at several budgets, including against adaptive competitors.
 
 [Interactive 07c examples](https://marbinner.github.io/nnmem/algebra.html#scores) · [Research findings](../README.md)

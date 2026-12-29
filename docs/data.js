@@ -12922,6 +12922,12 @@ const research = {
       "Same labels, input geometry, initial kernel and first update, yet 128,681 vs 490 steps. In a three-factor network, two matched problems take inverse vs logarithmic time. The kernel's second derivative per example recovers the missing factor imbalance."
     ],
     [
+      "F60",
+      "Proved and checked",
+      "studies/03-offset.md",
+      "A neuron's initial delay sharpens a logarithmic time law. Accounting for the delay improved all 672 flow and 288 discrete predictions for the original pair. On the flipped pair one entire bias schedule favored the simpler control, even though the corrected error vanishes in the limit."
+    ],
+    [
       "F55",
       "Measured",
       "studies/04-images.md#primary-result",
@@ -12938,6 +12944,18 @@ const research = {
       "Measured",
       "studies/04-images.md#one-exception-in-detail",
       "A numerical symmetry check failed in 1 of 192 pairs. Jointly signing images and binary labels should leave a bias-free tanh model unchanged. On one seed, binary cross entropy took 112 versus 80 epochs. Computing the same loss from the signed margin gave 71 versus 71 and identical recorded weights."
+    ],
+    [
+      "F61",
+      "Measured",
+      "studies/04-images.md#convolutional-follow-up-and-stopping-point",
+      "Convolution reduced the observed benefit of signing on Fashion-MNIST. With uncentered images, Adam and ten random classes the paired median factors were 1.023× without and 1.059× with batch normalization, versus 1.280× in the one-layer MLP. Only the Fashion-MNIST convolutional grid was completed."
+    ],
+    [
+      "F62",
+      "Measured",
+      "studies/04-rounding.md",
+      "One mathematically equivalent first update led to large prediction differences. A margin gap over 0.1 developed in 16/16 raw float32 and 16/16 raw float64 pairs on CIFAR-10, versus 0/16 centered float32 pairs. Computing the loss directly on signed margins restored agreement in all 16 controls."
     ],
     [
       "F09",
@@ -13136,6 +13154,24 @@ const research = {
       "Measured",
       "studies/12-budget.md#what-happened-in-trained-models",
       "On four-bit addition, 106 calls reached 74.20% accuracy versus 65.01% with independent references at the same maximum budget. The new design won 12/12 paired comparisons on each of five structured tasks. At 946 calls it reached 84.21% versus 84.30% with complete centering."
+    ],
+    [
+      "F63",
+      "Measured",
+      "studies/07-activation.md#during-training",
+      "Training eight times longer left an 85.87-point gap in unseen residual accuracy. ReLU reached 96.44%, GELU 10.57% and a steeper smooth GELU 98.08%. A two-layer model fit fastest but reached 29.52%. All 60 networks had fit by step 106."
+    ],
+    [
+      "F64",
+      "Measured",
+      "studies/07-activation.md#switch-the-activation-after-training",
+      "Identical activations at evaluation leave different learned rules. Replacing GELU with ReLU after 4,800 updates gave 10.09% unseen residual accuracy against 96.44% for ReLU throughout. The reverse swap retained 83.42%. Every final swap preserved perfect training accuracy."
+    ],
+    [
+      "F65",
+      "Proved",
+      "studies/07-activation.md#one-mathematical-distinction",
+      "The first three-way response can occur at different orders in the input scale. For an affine feature on one-hot triples scaled by ε, projecting out pair terms leaves a GELU response of order at most ε⁴ for fixed steepness. A ReLU feature can retain order ε. This local calculation alone does not predict the trained network."
     ],
     [
       "F42",

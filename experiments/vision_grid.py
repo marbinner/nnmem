@@ -127,11 +127,21 @@ def summary(rows):
                 )
 
 
-def panel_run(panel, split, resume=False, summarize=False):
+def panel_run(panel, split, resume=False, summarize=False, fashion_only=False):
     name = f"vision_{split}_{panel}"
     cfg = list(settings(panel, split))
+    if fashion_only:
+        if (panel, split) != ("cnn", "confirm"):
+            raise ValueError("This subset is for the convolutional confirmation only")
+        name += "_fashion"
+        cfg = [r for r in cfg if r["dataset"] == "fashion"]
     if summarize:
-        rows = read_panel(name + ".csv")
+        if fashion_only:
+            rows = read_panel("vision_confirm_cnn.csv")
+            check_keys(rows, list(settings(panel, split)), 1, allow_prefix=True)
+            rows = [r for r in rows if r["dataset"] == "fashion"]
+        else:
+            rows = read_panel(name + ".csv")
         check_keys(rows, cfg, 1)
     else:
         from functools import partial
@@ -150,4 +160,5 @@ if __name__ == "__main__":
     parser.add_argument("split", choices=("dev", "confirm"))
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--summarize", action="store_true")
+    parser.add_argument("--fashion-only", action="store_true")
     panel_run(**vars(parser.parse_args()))

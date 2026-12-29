@@ -1,6 +1,6 @@
 # 03 · How a weak feature grows in a trainable tanh network
 
-[Problem and predictions](03-predictions.md) · [Numerical study](03-numerics.md) · [Stability prediction](03-stability-predictions.md) · [Additive prediction](03-offset-predictions.md)
+[Problem and predictions](03-predictions.md) · [Numerical study](03-numerics.md) · [Stability prediction](03-stability-predictions.md) · [Additive prediction](03-offset-predictions.md) · [Measurements](03-offset.md)
 
 A feature of size $\delta$ at initialization can make a fixed readout take order $\delta^{-2}$ time. Training the features creates a second mechanism. The readout grows in proportion to the feature, while the feature grows in proportion to the readout. This can turn slow linear growth into exponential growth on a time scale of order $\delta^{-1}$. We can calculate both the growth and a cost of this acceleration in a small nonlinear network.
 

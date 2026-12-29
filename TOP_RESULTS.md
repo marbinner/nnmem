@@ -60,6 +60,8 @@ On four-bit addition, the model's most likely answer was right **3.10%** of the 
 
 A [second experiment and minimax proof](studies/12-budget.md) give a more efficient choice of calls. On new seeds, excluding the actual query symbol and avoiding repeated alternatives reached 74.20% with 106 calls, against 65.01% for independent references and 2.43% raw. The optimality result is for estimating the full interaction with unrestricted lower-order effects. The observed accuracies depend on the task and trained model.
 
+**Does longer training close the gap?** In [60 fresh fits](studies/07-activation.md) all networks had achieved perfect training accuracy by step 106. At step 4,800 the unseen-only correction gave **96.44%** for ReLU and **10.57%** for GELU. Switching the trained GELU to ReLU at inference gave just 10.09%. The reverse swap retained 83.42%. All four settings still fit every training label. Training had changed the information the weights made available to the same readout procedure.
+
 [Change an individual prediction](https://marbinner.github.io/nnmem/algebra.html#scores) · [Predictions recorded before training](https://github.com/marbinner/nnmem/blob/9a20e28/studies/07-transfer-plan.md) · [All eleven operations](studies/07-unseen.md) · [Proof](studies/07-moments.md) · [Per-seed data](results/unseen.csv) · [Leakage checks](test_unseen.py)
 
 **Context.** This connects [functional ANOVA](https://proceedings.mlr.press/v108/lengerich20a.html) and [restricted loss in grokking](https://arxiv.org/abs/2301.05217). The regression uses the known product domain. We did not use a list of frequencies extracted from the true rule.
