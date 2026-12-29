@@ -13124,6 +13124,30 @@ const research = {
       "Proved and checked",
       "studies/10-training.md#numerical-checks",
       "Polynomial versus exponential gradient descent time with the same initialized ReLU network. A structured counting initialization and one example per integer sum suffice with all extra signs. At length five, training on 16 words gave 1,024/1,024 correct versus 272/1,024 after the same 9,699,643 steps. The asymptotic result is proved separately."
+    ],
+    [
+      "F49",
+      "Proved and checked",
+      "studies/11-rates.md",
+      "One symbol determines the exponential rate of ReLU parameter cost. For every nontrivial irreducible group representation of dimension d, the minimum product-of-norms cost grows with an exponential base of at least √d. A matrix average over the symbol alphabet gives the exact base under the stated symmetries."
+    ],
+    [
+      "F50",
+      "Proved and checked",
+      "studies/11-encodings.md",
+      "A polygon alone permits polynomial ReLU cost for cyclic sums exactly at prime alphabet sizes. More generally one Fourier channel per prime-power order dividing the alphabet size suffices and is necessary for every frequency. The minimum real Fourier dimension for all outputs on any finite abelian group matched 66,980 channel selections across 39 groups."
+    ],
+    [
+      "F51",
+      "Proved and checked",
+      "studies/11-initialization.md",
+      "Gaussian weights at each position and the entire covariance still leave the first gradient undetermined. On compatible character tasks, one structured initialization admits polynomial-sample learning in one calibrated step. Independent Gaussian positions give exponentially small initial alignment. The structured law uses the group action."
+    ],
+    [
+      "F52",
+      "Proved and checked",
+      "studies/11-calculation.md",
+      "A certified factor of 1.21 × 10¹⁷ in expected squared gradient. At length 32 on the four-symbol simplex, the two initializations in F51 give 1.02 × 10⁻²³ versus 1.24 × 10⁻⁶. A second implementation verified the ratio with 224-bit interval arithmetic. This compares initial signal, with no measured speedup implied."
     ]
   ]
 };
