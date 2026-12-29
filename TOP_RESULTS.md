@@ -56,6 +56,8 @@ On four-bit addition, the model's most likely answer was right **3.10%** of the 
 
 **What it costs.** This diagnostic uses the domain, the split, the line constraint and a batch of unseen inputs. It uses neither answer labels nor training-row logits at projection time. The model itself learned from labeled examples. The control shows that the residual can lose to a simpler label-based method. The theorem concerns alignment, with no top-one guarantee.
 
+**One question at a time.** A [fresh panel of 432 fits](studies/07-references.md) tested a related correction without the split mask or a test batch. Compare the query to 16 balanced reference triples by replacing each subset of its inputs and alternating signs. On four-bit addition, mean accuracy rose from **2.59% to 71.36%** for the bias-free ReLU. This costs up to 113 model calls, some potentially at training inputs. All six training recipes fit every training answer. On the unseen-only diagnostic, changing only the activation of a biased one-layer network from ReLU to GELU took accuracy from **84.87% to 8.25%**.
+
 [Change an individual prediction](https://marbinner.github.io/nnmem/algebra.html#scores) · [Predictions recorded before training](https://github.com/marbinner/nnmem/blob/9a20e28/studies/07-transfer-plan.md) · [All eleven operations](studies/07-unseen.md) · [Proof](studies/07-moments.md) · [Per-seed data](results/unseen.csv) · [Leakage checks](test_unseen.py)
 
 **Context.** This connects [functional ANOVA](https://proceedings.mlr.press/v108/lengerich20a.html) and [restricted loss in grokking](https://arxiv.org/abs/2301.05217). The regression uses the known product domain. We did not use a list of frequencies extracted from the true rule.

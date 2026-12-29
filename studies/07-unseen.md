@@ -54,7 +54,7 @@ Accuracies below are percentages, averaged over models. Scores have their class 
 
 On $C_2^4$ simply setting training logits to zero and applying $P$ gave 33.09%. Keeping only the training logits gave 13.28%. Both procedures differ from $N$ because the final scores are allowed to spill onto the training set. The mean residual alignment $\langle NF,Y\rangle/\|Y_U\|^2$ was 2.334 for $C_2^4$, and −0.004 on the shuffled control. It can exceed one because logits are unbounded. The mean cosine against $NY$ was 0.615 and −0.0015 respectively.
 
-The full scores are poorly calibrated. For example $NF$ on $C_2^4$ had normalized squared error 11.81 despite its excellent ranking. As an **exploratory** scale check chosen after seeing these runs, $L+NF/8$ gave 0.587 against 0.929 for $L$ alone. The same rescaling gave 1.046 on Mixed R. The scaling comparison needs independent confirmation. It can be reproduced as `linear_error - residual_alignment/4 + residual_power/64` for Latin tasks, since $L$ and $NF$ are orthogonal.
+The full scores are poorly calibrated. For example $NF$ on $C_2^4$ had normalized squared error 11.81 despite its excellent ranking. As an **exploratory** scale check chosen after seeing these runs, $L+NF/8$ gave 0.587 against 0.929 for $L$ alone. The same rescaling gave 1.046 on Mixed R. The [independent follow-up](07-references.md) tests this scaling. It can be reproduced as `linear_error - residual_alignment/4 + residual_power/64` for Latin tasks, since $L$ and $NF$ are orthogonal.
 
 ## When does this emerge?
 
@@ -90,6 +90,6 @@ python -m experiments.unseen
 python -m unittest test_unseen
 ```
 
-The projection connects to [functional ANOVA](https://proceedings.mlr.press/v108/lengerich20a.html), [restricted loss for modular addition](https://arxiv.org/abs/2301.05217) and [readout probes](https://arxiv.org/abs/2610.22593). Its pair-indicator space depends only on the domain and mask. Testing new architectures, an inductive variant using a small set of reference inputs, and a preselected scale are separate experiments.
+The projection connects to [functional ANOVA](https://proceedings.mlr.press/v108/lengerich20a.html), [restricted loss for modular addition](https://arxiv.org/abs/2301.05217) and [readout probes](https://arxiv.org/abs/2610.22593). Its pair-indicator space depends only on the domain and mask. See [07d](07-references.md) for new architectures, an inductive variant using a small set of reference inputs and a preselected scale.
 
 [Inspect a real prediction](https://marbinner.github.io/nnmem/algebra.html#scores) · [Research findings](../README.md)
