@@ -1,0 +1,6 @@
+match,labels,included_pct,omitted_pct,drop_pp,p2.5,p97.5
+random,agree,100.0,44.375,55.625,47.5,63.75
+random,oppose,100.0,46.875,53.125,43.125,62.5
+similar,agree,100.0,64.375,35.625,28.125,43.75
+similar,oppose,100.0,39.375,60.625,55.625,65.625
+interaction,,,,27.5,10.625,45.0
