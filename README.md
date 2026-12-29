@@ -1,5 +1,7 @@
 # nnmem
 
+[Interactive experiments](https://marbinner.github.io/nnmem/) · [Findings](#findings) · [Open questions](#open-questions) · [Reproduce](#reproduce-the-studies)
+
 **What makes a dataset easy to memorize?** We start with one bit, one parameter and one gradient step. Each study adds a controlled change to the data, model or optimizer. We make a prediction, prove what we can and measure how the prediction fails.
 
 ## Findings
@@ -13,6 +15,8 @@ The numbers below are stable references. **Proved** means the result follows und
 | F01 | [Proved](studies/00-one-bit.md#one-scalar-one-random-label) | **Recording a bit and fitting it to low error can happen at different times.** From zero, a scalar records a fair sign in one exact gradient step. At learning rate 0.05 it needs 30 steps to reach squared error 0.05. |
 | F02 | [Proved](studies/00-one-bit.md#the-first-update-of-any-differentiable-program) | For a known zero-output initialization and a known target pattern multiplied by one random sign, **initial sensitivity along that pattern decides whether learning starts**. Zero sensitivity traps full-batch descent. Otherwise the first exact update contains the bit. The proof also gives the optimal decoding error under Gaussian observation noise. |
 | F03 | [Proved](studies/00-one-bit.md#how-much-information-does-a-low-loss-require) | Predicting independent fair signs with expected MSE at most 0.05 requires retaining **at least 0.902 bits per independent sign** conditional on independent side information. This counts independent bits, which can be fewer than the number of rows. |
+| F13 | [Proved and checked](studies/00b-scalar-code.md) | **One gradient update to one exact scalar can encode all k independent label bits, yet the expected best training MSE can be 1 − 1/k.** A decoder can recover every label even though the trained linear predictor can only output one sign. |
+| F14 | [Proved and checked](studies/00b-scalar-code.md) | **Robust decoding has a sharp limit.** With a unit-norm derivative vector and learning rate η, the largest worst-case decoding radius after one scalar update is η√(3/(4ᵏ − 1)). Normalized powers of two attain it. We enumerated 8,190 label vectors. |
 
 ### Geometry, features and symmetry
 
@@ -33,11 +37,18 @@ The numbers below are stable references. **Proved** means the result follows und
 | F11 | [Measured](PILOT.md#dependence-on-individual-labels) | Removing a label from training on similar digit pairs reduced accuracy on that point by 35.6 percentage points for matching pairs vs 60.6 for opposite pairs. |
 | F12 | [Measured](PILOT.md#4-how-far-can-initialization-predict-training) | On shuffled digits, median absolute error in time predicted by the initial gradient kernel fell from 181.3% at width 64 to 3.0% at 1,024, then rose to 6.9% at 4,096. The prediction error changed sign. |
 
+### Feature learning
+
+| ID | Evidence | Finding |
+|---|---|---|
+| F15 | [Proved baseline](studies/multi-index.md) | For a product of two orthogonal Gaussian features, the population linear gradient at zero vanishes. The centered quadratic gradient reveals the teacher plane. With independent ±σ residuals, the extra expected squared Frobenius error of the empirical gradient is σ²r(r+1)/n for input rank r and n samples. |
+
 ## Open questions
 
 - **Q01 · From the first step to the whole trajectory.** Can evolving directional sensitivity explain the signed prediction error in F12? Compare a constant kernel, a scalar rescaling and a freshly measured kernel at matched checkpoints.
 - **Q02 · From one pair to interacting pairs.** Which cross-pair correlations invalidate F04? Keep the random bits fixed while tuning the cross-pair inner products.
 - **Q03 · Symmetry breaking.** Can the even part of a model's response predict the speedup in F07? Vary the bias continuously and hold the input distribution fixed.
+- **Q04 · [Multi-index feature learning](studies/multi-index.md).** When do networks recover a hidden two-dimensional rule before memorizing fixed label noise? Separate input rank, teacher dimension and residual bits. Start with Gaussian moments and test what breaks beyond the linear subspace setting.
 
 ## Reproduce the studies
 
@@ -46,20 +57,24 @@ Use Python 3.12 and install `requirements.txt` in a virtual environment. No GPU 
 | Study | Method | Code and results |
 |---|---|---|
 | [00 · One bit](studies/00-one-bit.md) | Scalar descent, noisy decoding and a sharp information bound | Analytic proofs |
+| [00b · One scalar, many labels](studies/00b-scalar-code.md) | Sharp decoding radius and optimal prediction loss | [scalar_code.py](scalar_code.py) · [Exhaustive checks](results/scalar_code.csv) |
 | [01 · Two inputs](studies/01-two-inputs.md) | Exact feature maps and explicit parameter updates | [exact_pairs.py](exact_pairs.py) · [1,152 checks](results/exact_pairs.csv) |
 | [02 · Sign symmetry](studies/02-sign-symmetry.md) | 32 pairs, 64 independent labels, three activations | [symmetry.py](symmetry.py) · [189 paired runs](results/symmetry.csv) |
 | [Pilot](PILOT.md) | Trainable ReLU networks, input noise, label dependence and width | [Reproduction instructions](PILOT.md#reproduce) · [All results](results/) |
 
 ```sh
 python -m unittest -v
+python scalar_code.py
 python exact_pairs.py
 python symmetry.py
 ```
 
 ## Interactive explorer
 
-Open [the live explorer](https://marbinner.github.io/nnmem/) or open `docs/index.html` locally. The two simplest studies compute curves from their equations in the browser. The others plot results from the CSV files. Run `python build_site.py` after editing this index or regenerating measurements. The site has no third-party scripts or tracking.
+Open [the live explorer](https://marbinner.github.io/nnmem/) or open `docs/index.html` locally. The one-bit, scalar-code and two-input studies compute curves from their equations in the browser. The others plot results from the CSV files. Run `python build_site.py` after editing this index or regenerating measurements. The site has no third-party scripts or tracking.
 
 ## Updating the research record
 
 For every release, add new findings to this README with a stable ID, evidence type, assumptions and a link to the derivation or measurements. Preserve counterexamples and discrepancies. If a finding changes, correct its entry and link to the new evidence. Keep untested predictions under open questions.
+
+After reviewing the intended files, regenerate the public data, run the tests and inspect the staged diff and commit metadata for private content. Publish the reviewed source on `main`. GitHub Pages serves the root of `gh-pages`, which contains only the `docs` subtree. To release the site from a reviewed main commit, run `git subtree push --prefix docs origin gh-pages`.

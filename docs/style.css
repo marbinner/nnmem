@@ -133,3 +133,5 @@ footer .brand{font-size:20px;color:white}
   .art{margin-top:6px}
 }
 @media(max-width:390px){.tabs{column-gap:15px}.tabs button{font-size:12px}}
+@media(max-width:1100px){.tabs{flex-wrap:wrap;gap:0 21px}}
+@media(max-width:360px){.section-head .link{white-space:nowrap}.section-head h2{font-size:21px}.legend{gap:8px;font-size:11px}}

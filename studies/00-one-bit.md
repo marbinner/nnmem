@@ -60,7 +60,7 @@ Here we change the distribution. Draw $k$ independent fair signs $S_1,\ldots,S_k
 **Proposition 4.** For $0\le D\le 1$,
 
 $$
-I(S_1,\ldots,S_k;W\mid C)\ \ge\
+I(S_1,\ldots,S_k;W\mid C)\ \ge
  k\left[1-h_2\left(\frac{1-\sqrt{1-D}}{2}\right)\right].
 $$
 
@@ -97,4 +97,4 @@ $$
 
 For a fixed linear readout the Jacobian is constant, so the identity reduces to an ordinary matrix power. In general the matrix changes over time and need not be symmetric. This is one reason the initial gradient geometry alone may fail to predict training time.
 
-[Next study · Two inputs with the same information content](01-two-inputs.md) · [Research log](../README.md)
+[One scalar, many labels](00b-scalar-code.md) · [Two inputs with the same information content](01-two-inputs.md) · [Research log](../README.md)

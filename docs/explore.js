@@ -4,7 +4,7 @@ const repo = 'https://github.com/marbinner/nnmem/blob/main/';
 const palette = ['#64efd0','#b49aff'];
 const pretty = v => Number.isFinite(v) ? v.toLocaleString('en-US',{maximumFractionDigits:3}) : 'Never';
 const option = (name, label, values, initial) => ({name, label, values, initial});
-const slider = (name, label, min, max, initial) => ({name, label, min, max, initial});
+const slider = (name, label, min, max, initial, step=.01) => ({name, label, min, max, initial, step});
 const lr = slider('lr','Learning rate η',.01,.99,.05);
 const steps = c => c === 1 ? Infinity : c === 0 ? 1 : Math.ceil(Math.log(.05)/(2*Math.log(c)));
 const labels = option('labels','Training labels',['True parity','Shuffled'],1);
@@ -24,6 +24,23 @@ const studies = [
       return {rows, title:'Error over training', names:['Squared error','Bit error probability'], axis:'Gradient steps',
         stats:[['1','Step to encode sign'],[pretty(t),'Steps to MSE ≤ 0.05']],
         text:`The exact parameter reveals the sign on step one. With σ = ${noise.toFixed(2)}, the optimal decoder misreads ${(100*rows[1][2]).toFixed(1)}% of first-step observations. Noise changes what the observer can recover without changing the training trajectory.`};
+    }
+  },
+{
+    id:'scalar', title:'Scalar memory', report:'studies/00b-scalar-code.md',
+    inputs:[slider('bits','Independent labels k',1,12,8,1),slider('sigma','Observation noise σ',0,.10,.01,.001)],
+    method:'Use k independent fair signs as labels on k positive inputs proportional to powers of two. Normalize the input vector to unit length. One gradient step from zero with learning rate 1 on half the sum of squared errors gives the optimal scalar weight. The chart compares its expected MSE with the probability of decoding at least one bit incorrectly from that weight after adding Gaussian observation noise. For 2ᵏ equally spaced weights, the latter is twice the one-sided tail probability beyond half a gap, multiplied by 1 − 2⁻ᵏ to account for the two endpoints.',
+    file:'scalar_code.csv',
+    compute({bits,sigma}) {
+      const rows=Array.from({length:12},(_,i)=>{
+        const k=i+1, radius=Math.sqrt(3/(4**k-1));
+        return [k, 1-1/k, sigma===0 ? 0 : 2*(1-2**(-k))*tail(radius/sigma), radius];
+      });
+      const [k,mse,error,radius]=rows[bits-1];
+      return {rows, title:'One scalar after one step', names:['Best MSE','Decoding error'], axis:'Independent labels',
+        discrete:true, unitScale:true, point:bits-1, pointKey:'bits',
+        stats:[[pretty(2**k),'Distinct weights'],[radius.toFixed(6),'Decoding radius']],
+        text:`All ${k} ${k===1?'bit fits':'bits fit'} in the exact weight. A decoder with noise σ = ${sigma.toFixed(3)} misreads at least one bit ${(100*error).toFixed(1)}% of the time. The linear predictor itself has expected training MSE ${mse.toFixed(3)}.`};
     }
   },
   {
@@ -107,7 +124,7 @@ function draw() {
   const left = W<420 ? 35 : 46, right = W-19, top=12, bottom=H-29;
   const n = rows.length-1;
   const max = Math.max(...rows.map(r=>Math.max(r[1],r[2])));
-  const dy = discrete ? Math.max(1,Math.ceil(max/4/(max>500?50:10))*(max>500?50:10)) : .25;
+  const dy = discrete && !result.unitScale ? Math.max(1,Math.ceil(max/4/(max>500?50:10))*(max>500?50:10)) : .25;
   const x = i => left + i*(right-left)/n;
   const y = a => bottom - a*(bottom-top)/(4*dy);
   let s = '';
@@ -117,7 +134,7 @@ function draw() {
     s+=line(left,z,right,z);
     s+=`<text x="${left-10}" y="${z+4}" text-anchor="end">${pretty(j*dy)}</text>`;
   }
-  const ticks = discrete ? n : Math.min(n, W<480?4:6);
+  const ticks = discrete ? Math.min(n, W<410?5:11) : Math.min(n, W<480?4:6);
   for(let k=0;k<=ticks;k++) {
     const i = Math.round(k*n/ticks);
     s+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${pretty(rows[i][0])}</text>`;
@@ -159,7 +176,11 @@ function draw() {
   svg.onpointerleave=hide;
   svg.onclick=e=>{
     const i=index(e);
-    if(discrete) $('inputs').querySelectorAll('[data-key="point"] button')[i].click();
+    if(result.pointKey){
+      const slider = $(result.pointKey);
+      slider.value = i+1;
+      slider.dispatchEvent(new Event('input'));
+    } else if(discrete) $('inputs').querySelectorAll('[data-key="point"] button')[i].click();
     inspect(i);
   };
   svg.setAttribute('tabindex','0');
@@ -191,7 +212,7 @@ function setStudy(next) {
   const box=active.getBoundingClientRect(), strip=$('tabs').getBoundingClientRect();
   if(box.left<strip.left || box.right>strip.right) $('tabs').scrollLeft+=box.left-strip.left-12;
   $('report').href=repo+study.report;
-  $('control-title').textContent=number<2?'Parameters':'Compare runs';
+  $('control-title').textContent=number<3?'Parameters':'Compare runs';
   $('methods').open=false;
   $('method-body').innerHTML=`<p>${study.method}</p><a href="${repo+study.report}">Full study ↗</a>`+
     (study.file?`<a href="${repo}results/${study.file}">Raw measurements ↗</a>`:'');
@@ -211,11 +232,11 @@ function setStudy(next) {
         update();
       });
     } else {
-      block.innerHTML=`<div class="field-label"><label for="${name}">${label}</label><output for="${name}"></output></div><input type="range" id="${name}" min="${min}" max="${max}" step=".01" value="${initial}"><div class="limits"><span>${min}</span><span>${max}</span></div>`;
+      block.innerHTML=`<div class="field-label"><label for="${name}">${label}</label><output for="${name}"></output></div><input type="range" id="${name}" min="${min}" max="${max}" step="${field.step}" value="${initial}"><div class="limits"><span>${min}</span><span>${max}</span></div>`;
       const input=block.querySelector('input');
       function display(){
         state[name]=input.valueAsNumber;
-        block.querySelector('output').value=state[name].toFixed(2);
+        block.querySelector('output').value=state[name].toFixed(field.step===1?0:field.step===.001?3:2);
         input.style.setProperty('--val',(state[name]-min)*100/(max-min)+'%');
       }
       input.oninput=()=>{display();update()};
@@ -228,7 +249,7 @@ function setStudy(next) {
 
 studies.forEach((s,i)=>{
   const button=document.createElement('button');
-  button.innerHTML=`<span>${["00","01","02","P1","P2"][i]}</span>${s.title}`;
+  button.innerHTML=`<span>${["00","00b","01","02","P1","P2"][i]}</span>${s.title}`;
   button.onclick=()=>{
     setStudy(s);
     const query=new URL(location.href);
@@ -239,11 +260,12 @@ studies.forEach((s,i)=>{
 });
 $('reset-all').onclick=()=>setStudy(study);
 const initialStudy=new URLSearchParams(location.search).get('study');
-setStudy(studies.find(s=>s.id===initialStudy) || studies[1]);
+setStudy(studies.find(s=>s.id===initialStudy) || studies[2]);
 new ResizeObserver(draw).observe($('plot'));
 research.findings.forEach(([id,kind,path,text])=>{
   const entry=document.createElement('a');
   entry.className='entry';
+  entry.id=id;
   entry.href=repo+path;
   entry.innerHTML='<span class="mono"></span><div><h3></h3><p></p></div><svg class="icon"><use href="#arrow"/></svg>';
   entry.querySelector('span').textContent=id;

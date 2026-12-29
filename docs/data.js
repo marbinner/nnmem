@@ -211,6 +211,18 @@ const research = {
       "Predicting independent fair signs with expected MSE at most 0.05 requires retaining at least 0.902 bits per independent sign conditional on independent side information. This counts independent bits, which can be fewer than the number of rows."
     ],
     [
+      "F13",
+      "Proved and checked",
+      "studies/00b-scalar-code.md",
+      "One gradient update to one exact scalar can encode all k independent label bits, yet the expected best training MSE can be 1 − 1/k. A decoder can recover every label even though the trained linear predictor can only output one sign."
+    ],
+    [
+      "F14",
+      "Proved and checked",
+      "studies/00b-scalar-code.md",
+      "Robust decoding has a sharp limit. With a unit-norm derivative vector and learning rate η, the largest worst-case decoding radius after one scalar update is η√(3/(4ᵏ − 1)). Normalized powers of two attain it. We enumerated 8,190 label vectors."
+    ],
+    [
       "F04",
       "Proved and checked",
       "studies/01-two-inputs.md",
@@ -263,6 +275,12 @@ const research = {
       "Measured",
       "PILOT.md#4-how-far-can-initialization-predict-training",
       "On shuffled digits, median absolute error in time predicted by the initial gradient kernel fell from 181.3% at width 64 to 3.0% at 1,024, then rose to 6.9% at 4,096. The prediction error changed sign."
+    ],
+    [
+      "F15",
+      "Proved baseline",
+      "studies/multi-index.md",
+      "For a product of two orthogonal Gaussian features, the population linear gradient at zero vanishes. The centered quadratic gradient reveals the teacher plane. With independent ±σ residuals, the extra expected squared Frobenius error of the empirical gradient is σ²r(r+1)/n for input rank r and n samples."
     ]
   ]
 };
