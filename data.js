@@ -3944,6 +3944,18 @@ const research = {
       "Measured",
       "studies/06-training.md#a-second-panel-across-six-operations",
       "The ranking by exact width reversed on unseen data. With 25% of right-bracketed triples and width 64, Quarter needed only 99 units for exact scores but generalized at 63.22%. Mixed needed 132 and generalized at 94.90%. Quarter had lower training error and much larger unseen error."
+    ],
+    [
+      "F26",
+      "Measured",
+      "studies/06-readout.md",
+      "Where a feature fires can predict a failure of transfer. The largest term on Quarter R had a median of just 0.045% of its squared amplitude on the 25% observed inputs. Refitting only the output weights reduced unseen error by a median factor of 296, while training accuracy fell from 99.99% to 82.33%."
+    ],
+    [
+      "F27",
+      "Measured",
+      "studies/06-simple-rule.md",
+      "Higher accuracy hid a failure to learn the exceptions. On 16 fresh splits, accuracy on unseen triples rose from 63.38% to 80.68% after the refit. Accuracy on systematic exceptions fell from 16.19% to 0.91%. The new predictions agreed with a specific simpler rival rule on 98.92% of unseen triples."
     ]
   ]
 };
