@@ -13126,6 +13126,18 @@ const research = {
       "Perfect training accuracy, radically different hidden predictions. All 432 networks fit every training answer. On four-bit addition, unseen-only residual accuracy was 84.87% for a biased ReLU, 8.25% for the same network with GELU, 22.36% for a second ReLU layer and 6.27% for one transformer block."
     ],
     [
+      "F58",
+      "Proved and checked",
+      "studies/12-budget.md#the-optimal-risk",
+      "Fewer than 2ᵏ calls cannot beat predicting zero for worst-case relative squared error when estimating the top interaction of k inputs with unrestricted lower-order terms. This includes adaptive queries. Randomized differences attain the optimal error at an explicit sequence of budgets."
+    ],
+    [
+      "F59",
+      "Measured",
+      "studies/12-budget.md#what-happened-in-trained-models",
+      "On four-bit addition, 106 calls reached 74.20% accuracy versus 65.01% with independent references at the same maximum budget. The new design won 12/12 paired comparisons on each of five structured tasks. At 946 calls it reached 84.21% versus 84.30% with complete centering."
+    ],
+    [
       "F42",
       "Proved and checked",
       "studies/10-encoding.md",

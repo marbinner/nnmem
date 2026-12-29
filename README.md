@@ -1,8 +1,35 @@
 # nnmem
 
-[**Top three results**](TOP_RESULTS.md) · [Interactive experiments](https://marbinner.github.io/nnmem/) · [Algebra explorer](https://marbinner.github.io/nnmem/algebra.html) · [Findings](#findings) · [Open questions](#open-questions) · [Reproduce](#reproduce-the-studies)
+[**Top three results**](TOP_RESULTS.md) · [Interactive experiments](https://marbinner.github.io/nnmem/) · [Algebra explorer](https://marbinner.github.io/nnmem/algebra.html) · [Highlights](#strongest-results) · [Full index](#findings) · [Open questions](#open-questions) · [Reproduce](#reproduce-the-studies)
 
 **What makes a dataset easy to memorize?** We start with one bit, one parameter and one gradient step. Each study adds a controlled change to the data, model or optimizer. We make a prediction, prove what we can and measure how the prediction fails.
+
+## Strongest results
+
+**A perfect training score leaves three questions open.** How expensive was the rule to represent? How quickly could training find it? Which part of it did the data identify? The clearest experiments below hold the answers, information content or even the first update fixed while changing just one part of the problem.
+
+### Three results to start with
+
+1. **An extra sign can change the cost of computing the same function from exponential to polynomial.** Add 32 symbols modulo four. Two signs already encode every symbol. With one hidden layer of real 32nd powers, fitting the exact output scores needs **at least 601,080,390 units**. Append the product of those same two signs and **23,936 suffice**. At that smaller width the two-sign model retains at least 99.9858% of the squared error of predicting zero. The compact construction can suffer severe cancellation. [Proof and exact checks](studies/10-encoding.md) · [ReLU extension](studies/10-training.md) · [Explore the bounds](https://marbinner.github.io/nnmem/algebra.html#gradient)
+2. **A network predicting below chance had learned a useful rule.** On renamed four-bit addition, 12 ReLU networks fit all 1,024 observed triples. They got **3.10%** correct on 3,072 unseen triples, below the 6.25% guessing baseline. Subtracting the part of each score explained by pairs lifted accuracy to **86.22%**. This used the whole unseen batch and the split, with no labels or training logits in the correction. On shuffled answers it gave 6.02%. On a separate panel the same diagnostic gave 84.87% for biased ReLU and only 8.25% for GELU. [All eleven tasks](studies/07-unseen.md) · [432-model check](studies/07-references.md) · [Inspect a prediction](https://marbinner.github.io/nnmem/algebra.html#scores)
+3. **Nearly perfect triples can coexist with every pair wrong.** A model reused the same binary layer twice. On a 16-symbol operation, **61 of 64** runs got all 256 pairs wrong, yet mean unseen triple accuracy was **99.93%**. Two hidden shifts can cancel, leaving four bits unidentifiable even from every odd-length answer. One known pair used in a decoder raised accuracy on other pairs to **99.95%**. Adding the same pair to the loss gave 13.41%. [Proof](studies/09-roots.md) · [Measured recovery](studies/09-transfer.md) · [Explore word lengths](https://marbinner.github.io/nnmem/?study=words#experiments)
+
+### What else survived a controlled test?
+
+| Question | Strongest evidence | Where the claim stops |
+|---|---|---|
+| Can we predict the cost from the algebra? | [Proved](studies/11-rates.md) that a one-symbol matrix gives the exact exponential rate of the minimum shallow ReLU weight cost. For cyclic sums a regular polygon alone permits polynomial cost exactly at prime alphabet sizes. [66,980 encoding checks](studies/11-encodings.md) | This concerns score approximation with a particular norm. It need not rank top-one accuracy or training times. |
+| Does matching the weight distribution at every position fix the gradient? | [Certified](studies/11-calculation.md) a **1.21 × 10¹⁷** ratio in the expected squared first readout gradient at length 32. Both initializations have identical Gaussian marginals and full covariance. | The shared initialization uses the group action. The ratio measures initial signal. |
+| Does matching the initial gradient kernel fix training time? | [Proved and measured](studies/05-matched.md) **128,681 versus 490 steps** in a three-factor model with identical input geometry, labels, initial kernel and first update. | A controlled factorization exposes an imbalance the initial kernel misses. |
+| Can just moving parentheses change generalization? | [Proved](studies/06-parentheses.md) that exact width in a product model changes from **15 to 132**. A [tied binary network](studies/06-training.md) grouping the right pair first got **99.98%** on unseen Mixed R triples. Grouping the other pair first gave 7.86%. | The exact width and training results use different model classes. |
+| Can a smaller model transfer better after both fit? | [Measured](studies/06-training.md#faster-fitting-poorer-transfer) **94.58% versus 32.22%** unseen accuracy at widths 64 and 256 on the same quarter of a table. The smaller network won all 12 pairs. | The strict ordering disappeared at half coverage. |
+| When is transfer possible at all? | [Proved](studies/08-proof.md) a common threshold of **half an observation per hidden sign** for a balanced family of random composition tasks. The shortest observed path gives the exact polynomial degree for a missing sign product. | This is a limit for a particular distribution and known wiring. Finite-time learners still differ. |
+| What can a fixed linear learner miss? | [Proved](studies/07-moments.md) that independently renamed Latin operations share their first three label moments. Every fixed affine learner has the same expected squared error across them. | At quarter coverage the best affine normalized error is at least 0.92879. This concerns scores, with no corresponding top-one bound. |
+| Can we read out the rule one question at a time? | [Proved and measured](studies/12-budget.md) a sharp cost for estimating a full interaction. On fresh four-bit runs, **106 calls reached 74.20%** versus 2.43% raw and 84.30% using all 4,096 inputs. | The theorem optimizes worst-case squared error of a score estimate. The accuracy gains are empirical. |
+| Does geometry still matter on ordinary images? | [Measured](studies/04-images.md) faster memorization in **48 of 48** primary comparisons after randomly negating images, with unchanged ten-class random labels. A longer CIFAR-10 replay gave a **2.22×** median paired speedup. | After centering CIFAR-10 inputs first, both medians were 11 epochs. This measures fitting random answers. |
+| Does storing information mean the network can use it? | [Proved](studies/00b-scalar-code.md) that a single gradient step in one scalar can encode every one of $k$ random bits, even while the best prediction error is $1-1/k$. | Exact storage can be fragile. The largest guaranteed decoding radius shrinks exponentially. |
+
+These are the results we find most informative under their stated assumptions. The links give the derivations, procedures, controls and limits. No claim of research priority is implied.
 
 ## Findings
 
@@ -85,6 +112,8 @@ The numbers below are stable references. **Proved** means the result follows und
 | F46 | [Measured](studies/07-unseen.md#what-distinguishes-the-algebras) | **The same projection varies across all five abelian groups of order 16.** Unseen-only accuracy was 86.22%, 50.30%, 30.69%, 29.73% and 21.02% as the number of nonconstant real characters fell from 15 to one. The last lost to a label-only control. Two nonabelian groups with seven such characters differed by 11.28 points. |
 | F53 | [Proved and checked](studies/07-references.md#exact-error-of-the-query-estimator) | **A single prediction can be corrected without a split mask or test batch.** Sixteen balanced reference triples gave 71.36% unseen accuracy versus 2.59% raw for a bias-free ReLU on four-bit addition, using up to 113 model calls. The exact relative mean squared deviation from full centering falls from 0.4375 for independent references to 0.2622 with balance. |
 | F54 | [Measured](studies/07-references.md) | **Perfect training accuracy, radically different hidden predictions.** All 432 networks fit every training answer. On four-bit addition, unseen-only residual accuracy was 84.87% for a biased ReLU, 8.25% for the same network with GELU, 22.36% for a second ReLU layer and 6.27% for one transformer block. |
+| F58 | [Proved and checked](studies/12-budget.md#the-optimal-risk) | **Fewer than 2ᵏ calls cannot beat predicting zero** for worst-case relative squared error when estimating the top interaction of k inputs with unrestricted lower-order terms. This includes adaptive queries. Randomized differences attain the optimal error at an explicit sequence of budgets. |
+| F59 | [Measured](studies/12-budget.md#what-happened-in-trained-models) | **On four-bit addition, 106 calls reached 74.20% accuracy versus 65.01% with independent references at the same maximum budget.** The new design won 12/12 paired comparisons on each of five structured tasks. At 946 calls it reached 84.21% versus 84.30% with complete centering. |
 
 ### Encodings and depth
 
@@ -102,7 +131,7 @@ The numbers below are stable references. **Proved** means the result follows und
 
 ## Open questions
 
-Work in progress · [03c · An additive time prediction](studies/03-offset-predictions.md) · [04 · Convolutional controls](studies/04-confirmation-plan.md) · [04c · First-batch rounding](studies/04-rounding-plan.md) · [07e · Activation swaps](studies/07-activation-plan.md) · [12 · Query budgets](studies/12-plan.md)
+Work in progress · [03c · An additive time prediction](studies/03-offset-predictions.md) · [04 · Convolutional controls](studies/04-confirmation-plan.md) · [04c · First-batch rounding](studies/04-rounding-plan.md) · [07e · Activation swaps](studies/07-activation-plan.md)
 
 - **Q01 · From the first step to the whole trajectory.** Can evolving directional sensitivity explain the signed prediction error in F12? Compare a constant kernel, a scalar rescaling and a freshly measured kernel at matched checkpoints.
 - **Q02 · From one pair to interacting pairs.** Which cross-pair correlations invalidate F04? Keep the random bits fixed while tuning the cross-pair inner products.
@@ -139,6 +168,7 @@ Use Python 3.12 and install `requirements.txt` in a virtual environment. No GPU 
 | [10c · ReLU training time](studies/10-training.md) | Parameter cost, gradient bounds and a matching training design | [Code](experiments/relu_bounds.py) · [256 bound values](results/relu_bounds.csv) · [20 short fits](results/relu_gd.csv) |
 | [11 · Group product rates](studies/11-rates.md) | Fourier cost and minimum encoding dimension | [Encoding theorem](studies/11-encodings.md) · [Enumeration](experiments/phase_groups.py) · [39 groups](results/phase_groups.csv) |
 | [11c · Joint initialization](studies/11-initialization.md) | Correlated versus independent Gaussian weights, one-step learning | [Calculations](studies/11-calculation.md) · [Code](experiments/phase_response.py) · [30 comparisons](results/phase_response.csv) · [Intervals](results/phase_certificates.csv) |
+| [12 · Query budgets](studies/12-budget.md) | Sharp minimax risk for extracting an interaction and a frozen-network experiment | [Protocol](studies/12-plan.md) · [Code](experiments/query_budget.py) · [72 fits](results/query_budget.csv) · [Summary](results/query_budget_summary.csv) |
 | [Pilot](PILOT.md) | Trainable ReLU networks, input noise, label dependence and width | [Reproduction instructions](PILOT.md#reproduce) · [All results](results/) |
 
 ```sh
