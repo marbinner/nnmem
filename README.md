@@ -47,14 +47,22 @@ The numbers below are stable references. **Proved** means the result follows und
 |---|---|---|
 | F15 | [Proved baseline](studies/multi-index.md) | For a product of two orthogonal Gaussian features, the population linear gradient at zero vanishes. The centered quadratic gradient reveals the teacher plane. With independent ±σ residuals, the extra expected squared Frobenius error of the empirical gradient is σ²r(r+1)/n for input rank r and n samples. |
 
+### Algebra and composition
+
+| ID | Evidence | Finding |
+|---|---|---|
+| F20 | [Proved and checked](studies/06-parentheses.md) | **Changing only the parentheses can raise the exact width from 15 to 132.** For six operations on 16 symbols we derived the entire squared-error curve for a sum of products and a corrected cubic MLP. Five operations have identical associativity rates. Their required widths differ almost ninefold. |
+| F21 | [Proved and checked](studies/06-parentheses.md#three-consequences-for-learning-experiments) | **Perfect classification can be far cheaper than perfect scores.** On the 132-unit problem a 28-unit construction classifies all 4,096 triples correctly. A shared binary layer of width 15 applied twice gives the exact scores. Compressing the wrong pair first to 16 coordinates forces at least 73.33% normalized squared error with a bilinear readout. |
+
 ## Open questions
 
-Work in progress · [03c · An additive time prediction](studies/03-offset-predictions.md) · [04 · Search on real inputs](studies/04-search-plan.md) · [06 · Algebra and parentheses](studies/06-predictions.md)
+Work in progress · [03c · An additive time prediction](studies/03-offset-predictions.md) · [04 · Search on real inputs](studies/04-search-plan.md) · [06b · Testing algebraic generalization](studies/06-training-plan.md)
 
 - **Q01 · From the first step to the whole trajectory.** Can evolving directional sensitivity explain the signed prediction error in F12? Compare a constant kernel, a scalar rescaling and a freshly measured kernel at matched checkpoints.
 - **Q02 · From one pair to interacting pairs.** Which cross-pair correlations invalidate F04? Keep the random bits fixed while tuning the cross-pair inner products.
 - **Q03 · Symmetry breaking.** Can the even part of a model's response predict the speedup in F07? Vary the bias continuously and hold the input distribution fixed.
 - **Q04 · [Multi-index feature learning](studies/multi-index.md).** When do networks recover a hidden two-dimensional rule before memorizing fixed label noise? Separate input rank, teacher dimension and residual bits. Start with Gaussian moments and test what breaks beyond the linear subspace setting.
+- **Q05 · [Algebraic structure](studies/06-parentheses.md).** Which costs of composition predict fitting and generalization under gradient descent? Compare different groups, quasigroups, expression trees and ways of withholding examples. Separate exact scores from top-one labels.
 
 ## Reproduce the studies
 
@@ -69,6 +77,7 @@ Use Python 3.12 and install `requirements.txt` in a virtual environment. No GPU 
 | [03 · Shrinking bias](studies/03-numerics.md) | Nonlinear flow and sensitivity to summation order | [Protocol](studies/03-predictions.md) · [Code](experiments/shrinking.py) · [1,344 pairs](results/shrinking_flow.csv) |
 | [03b · Stability](studies/03-stability.md) | Full Hessians and perturbed descent | [Proof](studies/03-proof.md) · [Code](experiments/transverse.py) · [288 Hessians](results/transverse_local.csv) · [432 runs](results/transverse_gd.csv) |
 | [05 · Matched kernels](studies/05-matched.md) | Train a product of three linear features on matched rotated inputs | [Protocol](studies/05-predictions.md) · [Code](experiments/product.py) · [96 pairs](results/product_gd.csv) · [Integrals](results/product_flow.csv) |
+| [06 · Parentheses](studies/06-parentheses.md) | Matched algebraic tasks, exact width–error tradeoff and classification | [Protocol](studies/06-predictions.md) · [Code](experiments/algebra.py) · [12 tasks](results/brackets_exact.csv) · [192 checks](results/brackets_curves.csv) |
 | [Pilot](PILOT.md) | Trainable ReLU networks, input noise, label dependence and width | [Reproduction instructions](PILOT.md#reproduce) · [All results](results/) |
 
 ```sh
