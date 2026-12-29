@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090c10">
+  <meta name="description" content="Change a cyclic encoding, compare Gaussian initializations and recover hidden predictions from a real training run. Interactive proofs and experiments from nnmem.">
+  <title>The algebra of learning · nnmem</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="preload" href="./fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./style.css?v=10">
+  <link rel="stylesheet" href="./algebra.css?v=1">
+  <script defer src="./algebra-data.js?v=1"></script>
+  <script defer src="./algebra.js?v=1"></script>
+</head>
+<body class="algebra">
+<a class="skip" href="#encoding">Skip to experiments</a>
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="./"><img src="./mark.svg" alt="" width="35" height="35">nnmem</a>
+    <nav aria-label="Experiments"><a href="#encoding">Encoding</a><a href="#gradient">First step</a><a href="#scores">Scores</a><a href="#compare">All tasks</a></nav>
+    <a class="github" href="https://github.com/marbinner/nnmem/blob/main/TOP_RESULTS.md">Read the report ↗</a>
+  </div>
+</header>
+<main>
+  <div class="wrap atlas-intro">
+    <div>
+      <a class="back" href="./#experiments">← All experiments</a>
+      <h1>The algebra of learning<span>.</span></h1>
+    </div>
+    <p>Pick a way to encode numbers. Compare the first gradient of two networks. Then inspect what a trained model knows, one prediction at a time.</p>
+  </div>
+  <noscript><p class="wrap">Enable JavaScript to use the experiments or read <a href="https://github.com/marbinner/nnmem/blob/main/TOP_RESULTS.md">the research report</a>.</p></noscript>
+  <section id="encoding" class="wrap atlas-section">
+    <div class="section-head"><div class="eyebrow">01 &nbsp; / &nbsp; Encoding</div><a class="proof" href="https://github.com/marbinner/nnmem/blob/main/studies/11-encodings.md">Characterization ↗</a></div>
+    <h2>Can the input vectors hide a different sum?</h2>
+    <p class="lede">Add symbols around a clock. A channel of order 4 places symbols on a circle and repeats every four ticks. Choose which circles the network sees.</p>
+    <div class="stage">
+      <div class="diagram">
+        <div class="clock-side"><svg id="clock" viewBox="0 0 370 370" role="img" aria-label="Symbols around the clock"></svg></div>
+        <div class="clock-notes">
+          <span class="kicker" id="word-heading">Equal vector sums</span>
+          <div id="words-a" class="word"></div>
+          <div id="words-b" class="word"></div>
+          <div class="hair"></div>
+          <h3 id="conflict"></h3>
+          <p id="witness"></p>
+        </div>
+      </div>
+      <div class="tools">
+        <div class="tools-head"><h3>Input channels</h3><button class="text-button" id="reset-encoding">↺ Reset</button></div>
+        <label class="select-label" for="order">Clock size</label>
+        <select id="order"></select>
+        <fieldset><legend>Included orders</legend><div id="channels" class="chips"></div></fieldset>
+        <div class="quick" id="presets">
+          <button data-preset="fundamental">Fundamental</button>
+          <button data-preset="minimum">Minimum set</button>
+          <button data-preset="full">All orders</button>
+        </div>
+        <div class="readings"><span>Distinct input vectors</span><strong id="distinct"></strong><span>Real coordinates</span><strong id="dims"></strong></div>
+      </div>
+    </div>
+    <div class="note" aria-live="polite"><div><span class="kicker">ReLU cost</span><strong id="verdict"></strong></div><p id="channel-story"></p></div>
+    <details><summary>What the test proves</summary><p>The target is the sine and cosine of the sum modulo the clock size. The cost sums the product of each hidden neuron's input and output weight lengths. If two words of equal length have identical summed vectors but different answers, small squared error requires exponentially growing cost with word length, even with separate weights at every position. Without such a conflict there is an exact polynomial-cost construction at fixed clock size.</p><p>For the fundamental target, every prime-power divisor larger than one must be present. Order two is a single sign. Each other order takes two coordinates. An encoding that maps two symbols to the same vector cannot distinguish their labels, whatever the model size. The example above recomputes an exact integer relation for each selection.</p></details>
+  </section>
+  <section id="gradient" class="wrap atlas-section">
+    <div class="section-head"><div class="eyebrow">02 &nbsp; / &nbsp; Initialization</div><a id="signal-source" class="proof" href="https://github.com/marbinner/nnmem/blob/main/studies/11-calculation.md">Interval check ↗</a></div>
+    <h2>One extra sign, two different effects</h2>
+    <p class="lede">Add numbers modulo four, using two signs per number. Add a third sign by multiplying the first two together. Explore how it changes the first gradient of a ReLU network or the width needed by a power network.</p>
+    <div class="stage">
+      <div class="chart-panel">
+        <div class="chart-head"><h3 id="curve-heading"></h3><span class="kicker">Log scale</span></div>
+        <div class="curve-key" id="series"></div>
+        <div class="line-box"><svg role="img" id="curve"></svg></div>
+        <div class="x-caption">Word length</div>
+      </div>
+      <div class="tools">
+        <div class="tools-head"><h3>Compare</h3><button class="text-button" id="reset-curves">↺ Reset</button></div>
+        <fieldset><legend>Quantity</legend><div class="choice" id="measure"><button aria-pressed="true">Gradient</button><button aria-pressed="false">Width</button></div></fieldset>
+        <fieldset id="extra"><legend>Input</legend><div class="choice"><button aria-pressed="false">Two signs</button><button aria-pressed="true">Three signs</button></div></fieldset>
+        <div><div class="field-label"><label for="length">Word length</label><output for="length" id="word-length"></output></div><input id="length" type="range" min="0" max="14" step="1" value="14"><div class="limits"><span id="length-start">2</span><span>32</span></div></div>
+        <div id="curve-values" class="readings"></div>
+      </div>
+    </div>
+    <div class="note" aria-live="polite"><div><span class="kicker" id="factor-label"></span><strong id="factor"></strong></div><p id="curve-story"></p></div>
+    <details><summary>How to read these curves</summary><p>The gradient view shows the expected squared population readout gradient per hidden unit at zero readout. One initialization draws independent Gaussian directions at each position. The other draws one Gaussian direction per unit and rotates it independently at each position using the cyclic group. The two laws agree in covariance and in the Gaussian distribution at each position. Both have bias standard deviation equal to the word length. Lines join computed values. The ratio compares squared signal, with no claim of a corresponding training speedup.</p><p>The width view compares a necessary lower bound using two signs and a sufficient construction with three signs. Both use one hidden layer with real activation tᵏ at length k. The exact minimum can lie beyond either bound. <a href="https://github.com/marbinner/nnmem/blob/main/studies/10-cancellation.md">Read about cancellation ↗</a></p></details>
+  </section>
+  <section id="scores" class="wrap atlas-section">
+    <div class="section-head"><div class="eyebrow">03 &nbsp; / &nbsp; Unseen scores</div><a class="proof" href="https://github.com/marbinner/nnmem/blob/main/studies/07-unseen.md">Full study ↗</a></div>
+    <h2>Find the rule in a losing prediction</h2>
+    <p class="lede">A ReLU network trained on bitwise addition modulo two from 1,024 labeled triples. Each slot had its own random ordering of the 16 symbols. Remove the part of the scores explained by pairs and watch which guesses change.</p>
+    <div class="stage field-stage">
+      <div class="matrix-panel">
+        <div class="chart-head"><h3>Guesses on one slice</h3><span class="kicker">Seed 7200</span></div>
+        <div class="curve-key"><span class="mint">Correct</span><span class="violet">Wrong</span><span class="gray">Training row</span></div>
+        <div class="board"><div class="side-caption">First symbol</div><div id="matrix" role="group" aria-label="Select a triple. Arrow keys move between unseen cells."></div></div>
+        <div class="x-caption">Second symbol</div>
+        <div class="pick-symbols">
+          <label>First symbol<select id="symbol-a"></select></label>
+          <label>Second symbol<select id="symbol-b"></select></label>
+        </div>
+      </div>
+      <div class="tools field-controls">
+        <div class="tools-head"><h3>Read the scores</h3><button class="text-button" id="reset-scores">↺ Reset</button></div>
+        <div class="choice" id="correct"><button aria-pressed="false">Original</button><button aria-pressed="true">Remove pairs</button></div>
+        <div><div class="field-label"><label for="blend">Pair effects removed</label><output for="blend" id="amount"></output></div><input type="range" id="blend" min="0" max="100" step="1" value="100"></div>
+        <div><div class="field-label"><label for="slice">Third symbol</label><output for="slice" id="slice-label"></output></div><input type="range" id="slice" min="0" max="15" step="1" value="0"></div>
+        <div class="hair"></div>
+        <div class="chart-head"><h3 id="triple"></h3><span class="kicker" id="answer"></span></div>
+        <div id="class-bars" role="img"></div>
+        <p id="pick" class="small"></p>
+      </div>
+    </div>
+    <div class="note" aria-live="polite"><div><span class="kicker">All unseen triples</span><strong id="field-accuracy"></strong></div><p id="field-story"></p></div>
+    <details><summary>Where the numbers come from</summary><p>This is the first of the 12 prespecified runs. Your browser receives 3,072 vectors of unseen class scores. It repeatedly subtracts the mean along each input axis, using only the unseen positions. This converges to the least-squares residual after removing all three sets of pair effects. The correct labels are used only to color the result and measure accuracy. Training logits never enter the calculation.</p><p>This evaluation uses the full set of unseen queries and assumes each line of the complete table contains every answer exactly once. The first seed differs from the average over all seeds. <a href="https://github.com/marbinner/nnmem/blob/main/results/score_field.csv">Inspect the unseen scores ↗</a></p></details>
+  </section>
+  <section id="compare" class="wrap atlas-section">
+    <div class="section-head"><div class="eyebrow">04 &nbsp; / &nbsp; Across operations</div><a class="proof" href="https://github.com/marbinner/nnmem/blob/main/results/unseen_summary.csv">Measurements ↗</a></div>
+    <h2>Which rules did the network learn?</h2>
+    <p class="lede">Compare mean unseen accuracy over 12 paired runs per task. Models used the same training splits, symbol renamings, initial weights and settings within each seed.</p>
+    <div class="comparison">
+      <div class="compare-tools">
+        <div><label class="select-label" for="method">Compare original scores with</label><select id="method"><option value="2">Residual on unseen scores only</option><option value="3">Centering all scores</option><option value="4">Training labels alone</option></select></div>
+        <div><div class="field-label"><label for="checkpoint">Training step</label><output for="checkpoint" id="checkpoint-label"></output></div><input id="checkpoint" type="range" min="0" max="7" step="1" value="7"></div>
+      </div>
+      <div class="curve-key"><span class="violet">Original</span><span class="mint" id="chosen-method"></span><span class="chance">Chance 6.25%</span></div>
+      <div id="ranking"></div>
+      <p id="comparison-note" class="small"></p>
+    </div>
+    <details><summary>How the methods differ</summary><p>The residual uses only scores on unseen queries and fits away pair effects there. Centering all scores also uses scores at training locations. The label-only method is a minimum-norm completion subject to zero line sums. It uses observed answers without any network predictions. Shuffled targets preserve class counts but violate the line constraint.</p><p>All networks used a 256-unit ReLU hidden layer, full-batch Adam at 0.005 and cross entropy. Every network reached perfect training accuracy at step 600. Individual algebras can benefit very differently from the same correction.</p></details>
+  </section>
+</main>
+<footer><div class="wrap"><a class="brand" href="./">nnmem</a><span>Open experiments in neural network memorization</span><a href="#encoding">Back to top ↑</a></div></footer>
+</body>
+</html>
