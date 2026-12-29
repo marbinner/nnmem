@@ -1,0 +1,13 @@
+task,order,rank,fourth,repeat_probability,spectral_prediction,other_cut
+identity,left,15,15.0,1.0,1.0,1.0
+identity,right,15,15.0,1.0,1.0,1.0
+linear,left,15,15.0,1.0,1.0,1.0
+linear,right,15,15.0,1.0,1.0,1.0
+shear,left,15,15.0,1.0,1.0,1.0
+shear,right,39,9.0,0.625,0.625,1.0
+half,left,15,15.0,1.0,1.0,1.0
+half,right,51,6.0,0.4375,0.4375,1.0
+quarter,left,15,15.0,1.0,1.0,1.0
+quarter,right,99,7.125,0.5078125,0.5078125,1.0
+mixed,left,15,15.0,1.0,1.0,1.0
+mixed,right,132,2.625,0.2265625,0.2265625,1.0

@@ -13058,6 +13058,30 @@ const research = {
       "Proved and checked",
       "studies/09-stability.md",
       "An exact error barrier separates alternative operations. For a centered repeated layer on the full left-grouped bit table, continuously flipping an odd number of internal signs costs at least 1/(q − 1) normalized triple error somewhere along the path. Flipping one sign at a time attains this bound."
+    ],
+    [
+      "F38",
+      "Proved and checked",
+      "studies/07-moments.md",
+      "Fixed linear prediction cannot rank independently renamed Latin tasks by expected squared error. The first three joint label moments agree. For 16-symbol triples at quarter coverage, any fixed affine predictor of the scores has expected normalized error at least 0.92879. A rank formula gives the exact optimum for any mask."
+    ],
+    [
+      "F39",
+      "Proved and checked",
+      "studies/07-moments.md#a-fourth-order-statistic-with-an-operational-meaning",
+      "A repeat collision separates tasks at the fourth moment. If two uniform prefixes agree at one uniform suffix, their chance of agreeing again at an independent suffix is 100% on Mixed L and 22.66% on Mixed R. A fourth-power sum of the coefficients from F20 gives the exact probability."
+    ],
+    [
+      "F40",
+      "Measured",
+      "studies/07-scores.md#main-test",
+      "A network repeatedly guessed impossible answers. On 25% of Mixed R at rate 0.005 with squared loss, 92.42% of unseen top guesses violated a known line constraint. Removing the lower-order terms raised unseen accuracy from 1.28% to 8.49%. A minimum-norm fit to the labels alone got 23.18%."
+    ],
+    [
+      "F41",
+      "Measured",
+      "studies/07-scores.md#which-operations-show-the-largest-recovery",
+      "Centering the logits along three axes raised accuracy from 2.86% to 88.83%. This exploratory result used a cross-entropy ReLU MLP on Mixed L and the full input grid, without unseen labels. Four-bit addition went from 2.64% to 85.81%, while shuffled labels stayed near chance."
     ]
   ]
 };
