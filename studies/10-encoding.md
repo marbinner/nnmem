@@ -131,4 +131,4 @@ The [tests](../test_encoding.py) compare both solvers, evaluate the raw sign net
 
 The two signs are a rotated and scaled first Fourier pair. The third is the remaining nonconstant real character. Both are centered cyclic shift orbits up to changes of coordinates, with unused dimensions padded by zero. The enriched construction can also return its own three-coordinate group orbit, matching an input-equals-output encoding convention. The table above holds the two-coordinate target fixed to isolate the input change. This study does not address the paper's alternating training dynamics. For related rank tests on other domains see [Zhu and Ren, Section 2.2, rank-one matrix test](https://arxiv.org/abs/2612.41251).
 
-[Research findings](../README.md)
+[Explore the width gap](https://marbinner.github.io/nnmem/algebra.html#gradient) · [Research findings](../README.md)

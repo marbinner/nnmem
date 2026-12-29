@@ -113,4 +113,4 @@ The [implementation](../experiments/phase_groups.py) represents each root of uni
 
 Run `python -m experiments.phase_groups` and `python -m unittest test_phase_groups`. The dimension theorem is about full frequency blocks. It does not preclude improvements using arbitrary encodings that break the group action, or networks with extra layers.
 
-[One-step learning](11-initialization.md) · [Research findings](../README.md)
+[One-step learning](11-initialization.md) · [Try all channel sets through order 30](https://marbinner.github.io/nnmem/algebra.html#encoding) · [Research findings](../README.md)

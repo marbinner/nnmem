@@ -6,6 +6,8 @@ import json
 import re
 from statistics import median, mean
 
+import algebra_site
+
 BASE = Path(__file__).resolve().parent
 RESULTS = BASE / 'results'
 
@@ -167,3 +169,4 @@ def build():
 
 if __name__ == '__main__':
     (BASE / 'docs' / 'data.js').write_text(build())
+    algebra_site.write()

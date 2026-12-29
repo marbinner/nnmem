@@ -92,4 +92,4 @@ python -m unittest test_unseen
 
 The projection connects to [functional ANOVA](https://proceedings.mlr.press/v108/lengerich20a.html), [restricted loss for modular addition](https://arxiv.org/abs/2301.05217) and [readout probes](https://arxiv.org/abs/2610.22593). Its pair-indicator space depends only on the domain and mask. Testing new architectures, an inductive variant using a small set of reference inputs, and a preselected scale are separate experiments.
 
-[Research findings](../README.md)
+[Inspect a real prediction](https://marbinner.github.io/nnmem/algebra.html#scores) · [Research findings](../README.md)

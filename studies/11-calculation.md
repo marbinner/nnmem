@@ -53,4 +53,4 @@ For the two-sign input $V=k^2+k/2$ instead. The phase-weighted polynomial in the
 
 Run `python -m experiments.phase_response` with `mpmath==1.3.0`. The independent verifier needs the optional `python-flint==0.8.0` and runs with `python -m experiments.phase_certificate`. Run `python -m unittest test_phase_groups` for the short checks. Higher precision matters because these are differences of positive kernel values many orders larger than the answer.
 
-[Research findings](../README.md)
+[Compare the gradient curves](https://marbinner.github.io/nnmem/algebra.html#gradient) · [Research findings](../README.md)

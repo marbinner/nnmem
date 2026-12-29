@@ -1,6 +1,6 @@
 # nnmem
 
-[**Top three results**](TOP_RESULTS.md) · [Interactive experiments](https://marbinner.github.io/nnmem/) · [Findings](#findings) · [Open questions](#open-questions) · [Reproduce](#reproduce-the-studies)
+[**Top three results**](TOP_RESULTS.md) · [Interactive experiments](https://marbinner.github.io/nnmem/) · [Algebra explorer](https://marbinner.github.io/nnmem/algebra.html) · [Findings](#findings) · [Open questions](#open-questions) · [Reproduce](#reproduce-the-studies)
 
 **What makes a dataset easy to memorize?** We start with one bit, one parameter and one gradient step. Each study adds a controlled change to the data, model or optimizer. We make a prediction, prove what we can and measure how the prediction fails.
 
@@ -138,7 +138,7 @@ python symmetry.py
 
 ## Interactive explorer
 
-Open [the live explorer](https://marbinner.github.io/nnmem/) or open `docs/index.html` locally. The one-bit, scalar-code and two-input studies compute curves from their equations in the browser. The others plot results from the CSV files. Run `python build_site.py` after editing this index or regenerating measurements. The site has no third-party scripts or tracking.
+Open [the live explorer](https://marbinner.github.io/nnmem/) or open `docs/index.html` locally. The one-bit, scalar-code and two-input studies compute curves from their equations in the browser. The other panels plot results from the CSV files. The [algebra explorer](https://marbinner.github.io/nnmem/algebra.html) generates conflicts between encoded sums and recomputes the unseen-score projection in your browser. Use `python -m experiments.score_field` to regenerate its 3,072 [score vectors](results/score_field.csv). Run `python build_site.py` after editing this index or regenerating measurements. The site has no third-party scripts or tracking.
 
 ## Updating the research record
 

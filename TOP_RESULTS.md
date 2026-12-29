@@ -1,6 +1,6 @@
 # Three things a perfect training score can hide
 
-[Interactive experiments](https://marbinner.github.io/nnmem/) · [Full findings index](README.md#findings) · [Reproduction guide](README.md#reproduce-the-studies)
+[Try these results in the algebra explorer](https://marbinner.github.io/nnmem/algebra.html) · [Full findings index](README.md#findings) · [Reproduction guide](README.md#reproduce-the-studies)
 
 **Which facts about a learning problem survive when we hold the information in the data fixed?** Here are the three results I would build the next experiments around. The first links representation to training dynamics. The second is a controlled neural experiment with a mathematical baseline. The third combines an identifiability theorem and an intervention on trained networks.
 
@@ -34,7 +34,7 @@ For the **three-sign input**, $4\binom{k+2}{3}$ units suffice for zero error. At
 
 **Can initialization unlock the extra coordinate?** In the four-symbol example at length 32, changing how weight vectors at different positions share a direction increased the expected squared population readout gradient by a [certified factor of $1.21\times10^{17}$](studies/11-calculation.md). Every position still has the same Gaussian distribution and the full covariance is the same. This ratio measures initial signal. The [one-step learning proof](studies/11-initialization.md) assumes access to the group action and polynomial resources that can be large.
 
-[Width proof](studies/10-encoding.md) · [Cancellation theorem](studies/10-cancellation.md) · [Certificates](results/encoding_exact.csv) · [Tests](test_encoding.py)
+[Compare both curves](https://marbinner.github.io/nnmem/algebra.html#gradient) · [Width proof](studies/10-encoding.md) · [Cancellation theorem](studies/10-cancellation.md) · [Certificates](results/encoding_exact.csv) · [Tests](test_encoding.py)
 
 **Context.** [Marchetti et al.](https://proceedings.mlr.press/v306/marchetti26a.html) give an exponential sufficient construction for sequential group composition using an identity valid on real inputs. A finite orbit admits extra identities. Our lower and upper bounds show how much the encoding matters when interpreting necessity. These width statements concern squared-error representation, with no guarantee that a given initialization or training procedure discovers the solution.
 
@@ -56,7 +56,7 @@ On four-bit addition, the model's most likely answer was right **3.10%** of the 
 
 **What it costs.** This diagnostic uses the domain, the split, the line constraint and a batch of unseen inputs. It uses neither answer labels nor training-row logits at projection time. The model itself learned from labeled examples. The control shows that the residual can lose to a simpler label-based method. The theorem concerns alignment, with no top-one guarantee.
 
-[Predictions recorded before training](https://github.com/marbinner/nnmem/blob/9a20e28/studies/07-transfer-plan.md) · [All eleven operations](studies/07-unseen.md) · [Proof](studies/07-moments.md) · [Per-seed data](results/unseen.csv) · [Leakage checks](test_unseen.py)
+[Change an individual prediction](https://marbinner.github.io/nnmem/algebra.html#scores) · [Predictions recorded before training](https://github.com/marbinner/nnmem/blob/9a20e28/studies/07-transfer-plan.md) · [All eleven operations](studies/07-unseen.md) · [Proof](studies/07-moments.md) · [Per-seed data](results/unseen.csv) · [Leakage checks](test_unseen.py)
 
 **Context.** This connects [functional ANOVA](https://proceedings.mlr.press/v108/lengerich20a.html) and [restricted loss in grokking](https://arxiv.org/abs/2301.05217). The regression uses the known product domain. We did not use a list of frequencies extracted from the true rule.
 
