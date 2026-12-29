@@ -12922,6 +12922,24 @@ const research = {
       "Same labels, input geometry, initial kernel and first update, yet 128,681 vs 490 steps. In a three-factor network, two matched problems take inverse vs logarithmic time. The kernel's second derivative per example recovers the missing factor imbalance."
     ],
     [
+      "F55",
+      "Measured",
+      "studies/04-images.md#primary-result",
+      "Negating images at random accelerated memorization in 48 of 48 pairs. With fixed random ten-class labels, a one-layer ReLU and Adam, the restricted median paired speedups on uncentered MNIST, Fashion-MNIST and CIFAR-10 were 1.12×, 1.28× and 1.56×. After centering, the CIFAR-10 ratio was 1.00×."
+    ],
+    [
+      "F56",
+      "Measured",
+      "studies/04-images.md#what-happened-after-the-cutoff",
+      "All 16 unsigned CIFAR-10 models missed the loss target in 120 epochs. All signed models hit it. In a longer replay the original median was 166.5 epochs versus 77.5 with random signs, a paired median speedup of 2.22×. No semantic labels were used."
+    ],
+    [
+      "F57",
+      "Measured",
+      "studies/04-images.md#one-exception-in-detail",
+      "A numerical symmetry check failed in 1 of 192 pairs. Jointly signing images and binary labels should leave a bias-free tanh model unchanged. On one seed, binary cross entropy took 112 versus 80 epochs. Computing the same loss from the signed margin gave 71 versus 71 and identical recorded weights."
+    ],
+    [
       "F09",
       "Measured",
       "PILOT.md#1-start-with-an-exact-prediction",
