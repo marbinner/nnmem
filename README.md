@@ -57,10 +57,12 @@ The numbers below are stable references. **Proved** means the result follows und
 | F23 | [Measured](studies/06-training.md#the-architecture-can-reverse-the-ranking) | **Where the network puts the parentheses can decide whether it transfers.** At 25% coverage, a tied binary network combining the correct pair first got 99.98% unseen accuracy on Mixed R. Combining the other pair first gave 7.86%. The winning tree reversed on L. |
 | F24 | [Measured](studies/06-training.md#more-observations-sometimes-hurt-optimization) | **Fewer examples led to more accurate scores.** With all Mixed L triples the matching tree reached the squared-error target in 0/12 runs by step 600. With half the triples it succeeded in 12/12 and had mean unseen error below 0.000005. Top-one training accuracy was perfect in both conditions. |
 | F25 | [Measured](studies/06-training.md#a-second-panel-across-six-operations) | **The ranking by exact width reversed on unseen data.** With 25% of right-bracketed triples and width 64, Quarter needed only 99 units for exact scores but generalized at 63.22%. Mixed needed 132 and generalized at 94.90%. Quarter had lower training error and much larger unseen error. |
+| F26 | [Measured](studies/06-readout.md) | **Where a feature fires can predict a failure of transfer.** The largest term on Quarter R had a median of just 0.045% of its squared amplitude on the 25% observed inputs. Refitting only the output weights reduced unseen error by a median factor of 296, while training accuracy fell from 99.99% to 82.33%. |
+| F27 | [Measured](studies/06-simple-rule.md) | **Higher accuracy hid a failure to learn the exceptions.** On 16 fresh splits, accuracy on unseen triples rose from 63.38% to 80.68% after the refit. Accuracy on systematic exceptions fell from 16.19% to 0.91%. The new predictions agreed with a specific simpler rival rule on 98.92% of unseen triples. |
 
 ## Open questions
 
-Work in progress · [03c · An additive time prediction](studies/03-offset-predictions.md) · [04 · Search on real inputs](studies/04-search-plan.md) · [06b · MLP comparisons](studies/06-training-plan.md) · [06c · Extreme predictions](studies/06-rare-plan.md) · [08 · Information and transfer](studies/08-predictions.md)
+Work in progress · [03c · An additive time prediction](studies/03-offset-predictions.md) · [04 · Search on real inputs](studies/04-search-plan.md) · [06b · MLP comparisons](studies/06-training-plan.md) · [08 · Information and transfer](studies/08-predictions.md)
 
 - **Q01 · From the first step to the whole trajectory.** Can evolving directional sensitivity explain the signed prediction error in F12? Compare a constant kernel, a scalar rescaling and a freshly measured kernel at matched checkpoints.
 - **Q02 · From one pair to interacting pairs.** Which cross-pair correlations invalidate F04? Keep the random bits fixed while tuning the cross-pair inner products.
@@ -83,6 +85,8 @@ Use Python 3.12 and install `requirements.txt` in a virtual environment. No GPU 
 | [05 · Matched kernels](studies/05-matched.md) | Train a product of three linear features on matched rotated inputs | [Protocol](studies/05-predictions.md) · [Code](experiments/product.py) · [96 pairs](results/product_gd.csv) · [Integrals](results/product_flow.csv) |
 | [06 · Parentheses](studies/06-parentheses.md) | Matched algebraic tasks, exact width–error tradeoff and classification | [Protocol](studies/06-predictions.md) · [Code](experiments/algebra.py) · [12 tasks](results/brackets_exact.csv) · [192 checks](results/brackets_curves.csv) |
 | [06b · Learning from partial tables](studies/06-training.md) | Paired training and transfer across widths, trees and coverage | [Protocol](studies/06-training-plan.md) · [Code](experiments/brackets.py) · [288 primary](results/brackets_primary.csv) · [288 across operations](results/brackets_operators.csv) |
+| [06c · Extreme predictions](studies/06-readout.md) | Refit readouts, bound the norm and test concentrated features | [Protocol](studies/06-rare-plan.md) · [Code](experiments/rare.py) · [768 outcomes](results/rare.csv) |
+| [06d · Learning a simpler rule](studies/06-simple-rule.md) | Test the rival rule and intervene on exceptional training answers | [Protocol](studies/06-simple-rule-plan.md) · [Code](experiments/simple_rule.py) · [640 outcomes](results/simple_rule.csv) |
 | [Pilot](PILOT.md) | Trainable ReLU networks, input noise, label dependence and width | [Reproduction instructions](PILOT.md#reproduce) · [All results](results/) |
 
 ```sh
