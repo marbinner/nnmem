@@ -253,6 +253,18 @@ const research = {
       "Breaking odd symmetry does not guarantee a speedup. A fixed ReLU representation gives opposite effects for matching and conflicting labels."
     ],
     [
+      "F16",
+      "Measured against a prior prediction",
+      "studies/03-numerics.md",
+      "A speedup that stops growing. At δ = 2⁻³⁰ and bias δ⁰·⁷⁵ the median frozen-gradient speed ratio was 31,027×. Nonlinear tanh flow gave 1.94× in the mirrored two-example setup. We predicted a limit of 2×."
+    ],
+    [
+      "F17",
+      "Measured",
+      "studies/03-numerics.md#an-unexpected-failure-of-ordinary-summation",
+      "The order of four additions changed the training outcome. At δ = 2⁻¹⁴ and rate 0.1, all 64 symmetry-preserving runs met the target. All 64 serial-sum runs hit the six-million-step cap. This is a special initialization in double precision."
+    ],
+    [
       "F09",
       "Measured",
       "PILOT.md#1-start-with-an-exact-prediction",

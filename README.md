@@ -27,6 +27,8 @@ The numbers below are stable references. **Proved** means the result follows und
 | F06 | [Proved and checked](studies/02-sign-symmetry.md#prediction) | **Odd networks cannot distinguish a joint input-label sign flip** under squared loss with matched updates. All 63 bias-free tanh comparisons ended with identical weights. |
 | F07 | [Measured](studies/02-sign-symmetry.md#independent-numerical-experiment) | **Identical joint second moments can hide a 22.90× difference.** At pair cosine 0.99, the median paired speedup after flipping one member of each pair was 22.90× for ReLU and 6.84× for shifted tanh across 21 seeds. Both sped up on 21/21 seeds. |
 | F08 | [Proved counterexample](studies/02-sign-symmetry.md#a-rigorous-counterexample-to-a-universal-speedup) | Breaking odd symmetry does **not** guarantee a speedup. A fixed ReLU representation gives opposite effects for matching and conflicting labels. |
+| F16 | [Measured against a prior prediction](studies/03-numerics.md) | **A speedup that stops growing.** At δ = 2⁻³⁰ and bias δ⁰·⁷⁵ the median frozen-gradient speed ratio was 31,027×. Nonlinear tanh flow gave 1.94× in the mirrored two-example setup. We predicted a limit of 2×. |
+| F17 | [Measured](studies/03-numerics.md#an-unexpected-failure-of-ordinary-summation) | **The order of four additions changed the training outcome.** At δ = 2⁻¹⁴ and rate 0.1, all 64 symmetry-preserving runs met the target. All 64 serial-sum runs hit the six-million-step cap. This is a special initialization in double precision. |
 
 ### Pilot observations
 
@@ -45,7 +47,7 @@ The numbers below are stable references. **Proved** means the result follows und
 
 ## Open questions
 
-Work in progress · [03 · Mathematical predictions for shrinking bias](studies/03-predictions.md) · [04 · Search plan on real inputs](studies/04-search-plan.md)
+Work in progress · [03b · A prospective stability test](studies/03-stability-predictions.md) · [04 · Search plan on real inputs](studies/04-search-plan.md)
 
 - **Q01 · From the first step to the whole trajectory.** Can evolving directional sensitivity explain the signed prediction error in F12? Compare a constant kernel, a scalar rescaling and a freshly measured kernel at matched checkpoints.
 - **Q02 · From one pair to interacting pairs.** Which cross-pair correlations invalidate F04? Keep the random bits fixed while tuning the cross-pair inner products.
@@ -62,6 +64,7 @@ Use Python 3.12 and install `requirements.txt` in a virtual environment. No GPU 
 | [00b · One scalar, many labels](studies/00b-scalar-code.md) | Sharp decoding radius and optimal prediction loss | [scalar_code.py](scalar_code.py) · [Exhaustive checks](results/scalar_code.csv) |
 | [01 · Two inputs](studies/01-two-inputs.md) | Exact feature maps and explicit parameter updates | [exact_pairs.py](exact_pairs.py) · [1,152 checks](results/exact_pairs.csv) |
 | [02 · Sign symmetry](studies/02-sign-symmetry.md) | 32 pairs, 64 independent labels, three activations | [symmetry.py](symmetry.py) · [189 paired runs](results/symmetry.csv) |
+| [03 · Shrinking bias](studies/03-numerics.md) | Nonlinear flow and sensitivity to summation order | [Protocol](studies/03-predictions.md) · [Code](experiments/shrinking.py) · [1,344 pairs](results/shrinking_flow.csv) |
 | [Pilot](PILOT.md) | Trainable ReLU networks, input noise, label dependence and width | [Reproduction instructions](PILOT.md#reproduce) · [All results](results/) |
 
 ```sh
