@@ -72,7 +72,7 @@ The numbers below are stable references. **Proved** means the result follows und
 
 ## Open questions
 
-Work in progress · [03c · An additive time prediction](studies/03-offset-predictions.md) · [04 · Search on real inputs](studies/04-search-plan.md) · [07 · Below chance](studies/07-predictions.md)
+Work in progress · [03c · An additive time prediction](studies/03-offset-predictions.md) · [04 · Search on real inputs](studies/04-confirmation-plan.md) · [07 · Below chance](studies/07-predictions.md)
 
 - **Q01 · From the first step to the whole trajectory.** Can evolving directional sensitivity explain the signed prediction error in F12? Compare a constant kernel, a scalar rescaling and a freshly measured kernel at matched checkpoints.
 - **Q02 · From one pair to interacting pairs.** Which cross-pair correlations invalidate F04? Keep the random bits fixed while tuning the cross-pair inner products.
