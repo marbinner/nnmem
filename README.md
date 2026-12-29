@@ -1,6 +1,6 @@
 # nnmem
 
-[Interactive experiments](https://marbinner.github.io/nnmem/) · [Findings](#findings) · [Open questions](#open-questions) · [Reproduce](#reproduce-the-studies)
+[**Top three results**](TOP_RESULTS.md) · [Interactive experiments](https://marbinner.github.io/nnmem/) · [Findings](#findings) · [Open questions](#open-questions) · [Reproduce](#reproduce-the-studies)
 
 **What makes a dataset easy to memorize?** We start with one bit, one parameter and one gradient step. Each study adds a controlled change to the data, model or optimizer. We make a prediction, prove what we can and measure how the prediction fails.
 
@@ -73,6 +73,8 @@ The numbers below are stable references. **Proved** means the result follows und
 | F39 | [Proved and checked](studies/07-moments.md#a-fourth-order-statistic-with-an-operational-meaning) | **A repeat collision separates tasks at the fourth moment.** If two uniform prefixes agree at one uniform suffix, their chance of agreeing again at an independent suffix is 100% on Mixed L and 22.66% on Mixed R. A fourth-power sum of the coefficients from F20 gives the exact probability. |
 | F40 | [Measured](studies/07-scores.md#main-test) | **A network repeatedly guessed impossible answers.** On 25% of Mixed R at rate 0.005 with squared loss, 92.42% of unseen top guesses violated a known line constraint. Removing the lower-order terms raised unseen accuracy from 1.28% to 8.49%. A minimum-norm fit to the labels alone got 23.18%. |
 | F41 | [Measured](studies/07-scores.md#which-operations-show-the-largest-recovery) | **Centering the logits along three axes raised accuracy from 2.86% to 88.83%.** This exploratory result used a cross-entropy ReLU MLP on Mixed L and the full input grid, without unseen labels. Four-bit addition went from 2.64% to 85.81%, while shuffled labels stayed near chance. |
+| F45 | [Measured](studies/07-unseen.md) | **Unseen scores alone give 86.22% versus 3.10% raw.** On four-bit addition with renamed symbols, 12 fresh ReLU models fit all training answers. Removing all effects explainable by pairs from only the unseen logits gave 76.66–94.73% with no labels in the projection. Shuffled labels averaged 6.02%. |
+| F46 | [Measured](studies/07-unseen.md#what-distinguishes-the-algebras) | **The same projection varies across all five abelian groups of order 16.** Unseen-only accuracy was 86.22%, 50.30%, 30.69%, 29.73% and 21.02% as the number of nonconstant real characters fell from 15 to one. The last lost to a label-only control. Two nonabelian groups with seven such characters differed by 11.28 points. |
 
 ### Encodings and depth
 
@@ -84,7 +86,7 @@ The numbers below are stable references. **Proved** means the result follows und
 
 ## Open questions
 
-Work in progress · [03c · An additive time prediction](studies/03-offset-predictions.md) · [04 · Search on real inputs](studies/04-confirmation-plan.md) · [07c · Transfer beyond label constraints](studies/07-transfer-plan.md)
+Work in progress · [03c · An additive time prediction](studies/03-offset-predictions.md) · [04 · Search on real inputs](studies/04-confirmation-plan.md)
 
 - **Q01 · From the first step to the whole trajectory.** Can evolving directional sensitivity explain the signed prediction error in F12? Compare a constant kernel, a scalar rescaling and a freshly measured kernel at matched checkpoints.
 - **Q02 · From one pair to interacting pairs.** Which cross-pair correlations invalidate F04? Keep the random bits fixed while tuning the cross-pair inner products.
@@ -112,6 +114,7 @@ Use Python 3.12 and install `requirements.txt` in a virtual environment. No GPU 
 | [06d · Learning a simpler rule](studies/06-simple-rule.md) | Test the rival rule and intervene on exceptional training answers | [Protocol](studies/06-simple-rule-plan.md) · [Code](experiments/simple_rule.py) · [640 outcomes](results/simple_rule.csv) |
 | [07 · Label moments](studies/07-moments.md) | Affine prediction limits, third moments and repeated collisions | [Protocol](studies/07-predictions.md) · [Code](experiments/label_moments.py) · [Checks](results/label_moments.csv) · [Collisions](results/collisions.csv) |
 | [07b · Learning below chance](studies/07-scores.md) | Decompose three-way interactions in a ReLU network | [Code](experiments/below_chance.py) · [144 runs](results/below_chance.csv) · [96 controls](results/lookup.csv) |
+| [07c · Unseen scores alone](studies/07-unseen.md) | Ten algebras, a balanced shuffle and a test for nonlinear transfer | [Protocol](studies/07-transfer-plan.md) · [Code](experiments/unseen.py) · [132 networks](results/unseen.csv) · [Summary](results/unseen_summary.csv) |
 | [08 · Random signs in composition](studies/08-composition.md) | Entropy, optimal generalization and a gradient trajectory | [Protocol](studies/08-predictions.md) · [Proofs](studies/08-proof.md) · [Code](experiments/composition.py) · [5,760 graph records](results/composition_graph.csv) · [1,440 checkpoints](results/composition_learning.csv) |
 | [09 · New word lengths](studies/09-transfer.md) | Binary ambiguity, sign barriers and decoding from one anchor | [Protocol](studies/09-predictions.md) · [Proof](studies/09-roots.md) · [Code](experiments/word_transfer.py) · [384 outcomes](results/word_transfer.csv) · [Root counts](results/roots.csv) |
 | [10 · Redundant sign](studies/10-encoding.md) | Exact rational networks, width bounds and the cost of cancellation | [Code](experiments/encoding.py) · [17 certificates](results/encoding_exact.csv) · [Width](results/encoding_width.csv) · [Cost](studies/10-cancellation.md) · [Values](results/cancellation.csv) |

@@ -188,6 +188,7 @@ def train(
     checkpoints=(0, 1, 10, 25, 50, 100, 200, 500, 1000),
     keep_weights=False,
     extra_gradient=None,
+    observer=None,
 ):
     """Table gradients use the mask. An optional extra gradient adds supervision."""
     if values is None:
@@ -220,6 +221,8 @@ def train(
             if train_acc == 1 and first_perfect < 0:
                 first_perfect = k
         if k in steps:
+            if observer is not None:
+                observer(k, out.copy())
             val_loss, val_acc = measure(out, values, ~mask)
             losses.append(
                 dict(
