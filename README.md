@@ -7,13 +7,16 @@ What makes a dataset easy for a neural network to memorize? We start with distri
 | Study | Question | Status |
 |---|---|---|
 | [Pilot](PILOT.md) | Does similarity help or hurt when labels are random? | Measured on synthetic pairs and handwritten digits |
-| 01 · Two examples | When can a change of features reverse which task is easier? | Prediction below |
-| 02 · Multiple pairs | How does a trainable ReLU network depart from the fixed-feature prediction? | Pilot observations available |
+| [00 · One bit](studies/00-one-bit.md) | When does a gradient step contain a label bit? | Proofs for exact and noisy observation |
+| [01 · Two examples](studies/01-two-inputs.md) | When can a change of features reverse which task is easier? | Proved and checked against 1,152 runs |
+| 02 · Sign symmetry | Which networks are invariant to joint sign flips? | Prediction for odd networks |
 | 03 · Interacting pairs | What happens when training on one pair affects the others? | Planned |
 
-### The first prediction
+### The first model comparison
 
 Take two unit vectors with cosine similarity between zero and one. Draw one random sign. The second example either copies the sign or takes the opposite sign. In the first case, making the inputs more alike should make squared-error fitting faster. In the second it should slow fitting. A quadratic feature map squares the similarity, so switching from linear to quadratic features should **reverse which model wins** as we change the label relationship.
+
+At cosine similarity 0.8 and learning rate 0.05, the measured counts for linear and quadratic features were 16 and 18 steps with matching labels, versus 150 and 83 with opposite labels. [The derivation](studies/01-two-inputs.md) also predicts a second reversal when the learning rate increases.
 
 ### What counts as evidence?
 
