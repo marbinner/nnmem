@@ -110,6 +110,24 @@ const studies = [
         text:`At j = ${j} the rates bracket our predicted local stability threshold. ${['The balanced sum preserves mirror symmetry at both rates.','Serial addition introduces tiny rounding differences. The higher rate can amplify them.','A tiny initial weight change breaks the symmetry even with balanced sums.'][mode]} ${flag?'A timeout leaves eventual convergence open.':'A deviation need not cause a timeout.'}`};
     }
   },
+{
+    id:'matched',code:'05',title:'Matched kernels',report:'studies/05-matched.md',
+    inputs:[option('method','Training',['Gradient steps','Flow time'],0),
+            option('metric','Error at most 0.05',['Every example','Mean'],0),
+            slider('small','Factor exponent j',2,12,12,2)],
+    method:'Two rotated datasets have identical row geometry, labels, joint second moments, initial predictions, initial gradient kernel and first update in a three-factor model. A has rows with two weak factors of size 2⁻ʲ. B has a larger and smaller factor with the same initial product. We trained all parameters at rate 0.05. Each point in the discrete experiment gave the same counts in 16 checks. The flow curves come from integrating the exact row equations.',
+    file:'product_gd.csv',
+    compute({method,metric,small}){
+      const k=1+4*method+2*metric;
+      const point=small/2-1;
+      const rows=research.products.map(row=>[row[0],row[k],row[k+1]]);
+      const [j,a,b]=rows[point];
+      return {rows,title:method?'Flow time to target':'Steps to target',names:['Dataset A','Dataset B'],
+        axis:'Factor exponent j · log vertical scale',discrete:true,log:true,point,pointKey:'small',
+        stats:[[compact(a/b)+'×','Measured ratio'],['1×','Frozen ratio']],
+        text:`At j = ${j}, A needs ${pretty(a)} ${method?'time units':'steps'} and B needs ${pretty(b)}. Two weak features grow slowly together. A strong feature paired with a weaker one accelerates the start. The initial kernel sees only their product.`};
+    }
+  },
   {
     id:'width',title:'Network width',report:'PILOT.md#4-how-far-can-initialization-predict-training',
     inputs:[labels,option('point','Inspect hidden units',['64','256','1,024','4,096'],0)],
