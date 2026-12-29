@@ -82,11 +82,15 @@ def summary(rows):
     for key, paired in groups.items():
         for batch in paired.values():
             assert set(batch) == set(TRANSFORMS)
+        limits = {int(r["max_epochs"]) for group in paired.values() for r in group.values()}
+        if len(limits) != 1:
+            raise ValueError("Paired runs need one common epoch cap")
+        censored = limits.pop() + 1
         for metric in METRICS:
 
             def times(method):
                 hits = np.array([int(x[method][metric]) for x in paired.values()])
-                return np.where(hits == -1, 121, hits)
+                return np.where(hits == -1, censored, hits)
 
             for a, b in (
                 ("original", "random"),
@@ -105,8 +109,8 @@ def summary(rows):
                     a=a,
                     b=b,
                     seeds=len(paired),
-                    no_hit_a=int((before == 121).sum()),
-                    no_hit_b=int((after == 121).sum()),
+                    no_hit_a=int((before == censored).sum()),
+                    no_hit_b=int((after == censored).sum()),
                     nonfinite_a=sum(
                         not np.isfinite(float(x[a]["last_loss"])) for x in paired.values()
                     ),

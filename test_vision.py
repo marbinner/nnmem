@@ -35,6 +35,79 @@ class VisionData(unittest.TestCase):
                 all(r["wins_b"] + r["ties"] + r["wins_a"] == 6 for r in summaries)
             )
 
+    def test_complete_mlp_confirmation_and_followup(self):
+        from experiments.vision_extend import check
+
+        rows = read_panel("vision_confirm_mlp.csv")
+        check_keys(rows, list(settings("mlp", "confirm")), 1)
+        extended = read_panel("vision_extend.csv")
+        check(extended)
+        for samples, name in ((rows, "vision_confirm_mlp"), (extended, "vision_extend")):
+            table = read_panel(name + "_summary.csv")
+            for recomputed, stored in zip(summary(samples), table, strict=True):
+                self.assertEqual({k: str(v) for k, v in recomputed.items()}, stored)
+
+        def paired():
+            for i in range(0, len(rows), 4):
+                a, b = rows[i : i + 2]
+                self.assertEqual(a["transform"], "original")
+                self.assertEqual(b["transform"], "random")
+                yield a, b
+
+        control = [
+            (a, b)
+            for a, b in paired()
+            if a["objective"] == "bce" and a["arch"] == "tanh_1_no"
+        ]
+        self.assertEqual(len(control), 192)
+        self.assertEqual(
+            [a["seed"] for a, b in control if a["loss_epoch"] != b["loss_epoch"]], ["10015"]
+        )
+        primary = [
+            (a, b)
+            for a, b in paired()
+            if (a["arch"], a["optimizer"], a["objective"], a["preprocessing"])
+            == ("relu_1_bias", "adam", "ce", "raw")
+        ]
+        self.assertEqual(len(primary), 48)
+        self.assertTrue(
+            all(
+                0
+                < int(b["loss_epoch"])
+                < (int(a["loss_epoch"]) if int(a["loss_epoch"]) > 0 else 121)
+                for a, b in primary
+            )
+        )
+        self.assertTrue(
+            all(int(r["loss_epoch"]) > 0 and int(r["perfect_epoch"]) > 0 for r in extended)
+        )
+
+    def test_symmetric_numerical_replay(self):
+        rows = read_panel("odd_replay.csv")
+        for form, precision in product(("margin", "bce"), ("float32", "float64")):
+            g = [r for r in rows if r["loss_form"] == form and r["precision"] == precision]
+            self.assertEqual([int(r["step"]) for r in g], [0, 1, 2, 3, *range(4, 481, 4)])
+            for key in (
+                "max_margin_difference",
+                "max_weight_difference",
+                "max_gradient_difference",
+            ):
+                errors = np.array([float(r[key]) for r in g])
+                self.assertEqual(errors[0], 0)
+                if form == "margin":
+                    self.assertTrue((errors == 0).all())
+                else:
+                    self.assertGreater(errors[1], 0.0)
+                    self.assertGreater(errors.max(), 0.01)
+        ordinary = [
+            r for r in rows if r["loss_form"] == "bce" and r["precision"] == "float32"
+        ]
+        for tag, num in (("original", 112), ("signed", 80)):
+            self.assertEqual(
+                next(int(r["step"]) // 4 for r in ordinary if float(r[tag + "_loss"]) <= 0.1),
+                num,
+            )
+
     def test_censoring(self):
         rows = read_panel("vision_dev_mlp.csv")[:4]
         rows[0]["loss_epoch"] = "-1"

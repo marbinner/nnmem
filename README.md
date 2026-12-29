@@ -32,6 +32,14 @@ The numbers below are stable references. **Proved** means the result follows und
 | F18 | [Proved and checked](studies/03-stability.md) | **The loss develops a sharp direction invisible on the symmetric trajectory.** We derived its limiting curvature and used it to select two learning rates. Large deviations appeared in 0/72 serial runs below the predicted local threshold and 72/72 above it. This split is empirical. |
 | F19 | [Proved and checked](studies/05-matched.md) | **Same labels, input geometry, initial kernel and first update, yet 128,681 vs 490 steps.** In a three-factor network, two matched problems take inverse vs logarithmic time. The kernel's second derivative per example recovers the missing factor imbalance. |
 
+### Memorizing random labels on images
+
+| ID | Evidence | Finding |
+|---|---|---|
+| F55 | [Measured](studies/04-images.md#primary-result) | **Negating images at random accelerated memorization in 48 of 48 pairs.** With fixed random ten-class labels, a one-layer ReLU and Adam, the restricted median paired speedups on uncentered MNIST, Fashion-MNIST and CIFAR-10 were 1.12×, 1.28× and 1.56×. After centering, the CIFAR-10 ratio was 1.00×. |
+| F56 | [Measured](studies/04-images.md#what-happened-after-the-cutoff) | **All 16 unsigned CIFAR-10 models missed the loss target in 120 epochs.** All signed models hit it. In a longer replay the original median was 166.5 epochs versus 77.5 with random signs, a paired median speedup of 2.22×. No semantic labels were used. |
+| F57 | [Measured](studies/04-images.md#one-exception-in-detail) | **A numerical symmetry check failed in 1 of 192 pairs.** Jointly signing images and binary labels should leave a bias-free tanh model unchanged. On one seed, binary cross entropy took 112 versus 80 epochs. Computing the same loss from the signed margin gave 71 versus 71 and identical recorded weights. |
+
 ### Pilot observations
 
 | ID | Evidence | Finding |
@@ -94,7 +102,7 @@ The numbers below are stable references. **Proved** means the result follows und
 
 ## Open questions
 
-Work in progress · [03c · An additive time prediction](studies/03-offset-predictions.md) · [04 · Search on real inputs](studies/04-confirmation-plan.md) · [07e · Activation swaps](studies/07-activation-plan.md) · [12 · Query budgets](studies/12-plan.md)
+Work in progress · [03c · An additive time prediction](studies/03-offset-predictions.md) · [04 · Convolutional controls](studies/04-confirmation-plan.md) · [04c · First-batch rounding](studies/04-rounding-plan.md) · [07e · Activation swaps](studies/07-activation-plan.md) · [12 · Query budgets](studies/12-plan.md)
 
 - **Q01 · From the first step to the whole trajectory.** Can evolving directional sensitivity explain the signed prediction error in F12? Compare a constant kernel, a scalar rescaling and a freshly measured kernel at matched checkpoints.
 - **Q02 · From one pair to interacting pairs.** Which cross-pair correlations invalidate F04? Keep the random bits fixed while tuning the cross-pair inner products.
@@ -114,6 +122,7 @@ Use Python 3.12 and install `requirements.txt` in a virtual environment. No GPU 
 | [02 · Sign symmetry](studies/02-sign-symmetry.md) | 32 pairs, 64 independent labels, three activations | [symmetry.py](symmetry.py) · [189 paired runs](results/symmetry.csv) |
 | [03 · Shrinking bias](studies/03-numerics.md) | Nonlinear flow and sensitivity to summation order | [Protocol](studies/03-predictions.md) · [Code](experiments/shrinking.py) · [1,344 pairs](results/shrinking_flow.csv) |
 | [03b · Stability](studies/03-stability.md) | Full Hessians and perturbed descent | [Proof](studies/03-proof.md) · [Code](experiments/transverse.py) · [288 Hessians](results/transverse_local.csv) · [432 runs](results/transverse_gd.csv) |
+| [04 · Image geometry](studies/04-images.md) | Fixed random answers on three image datasets, with a numerical control | [Protocol](studies/04-confirmation-plan.md) · [Code](experiments/vision_grid.py) · [6,144 fits](results/vision_confirm_mlp.csv) · [64 longer runs](results/vision_extend.csv) · [Precision replay](results/odd_replay.csv) |
 | [05 · Matched kernels](studies/05-matched.md) | Train a product of three linear features on matched rotated inputs | [Protocol](studies/05-predictions.md) · [Code](experiments/product.py) · [96 pairs](results/product_gd.csv) · [Integrals](results/product_flow.csv) |
 | [06 · Parentheses](studies/06-parentheses.md) | Matched algebraic tasks, exact width–error tradeoff and classification | [Protocol](studies/06-predictions.md) · [Code](experiments/algebra.py) · [12 tasks](results/brackets_exact.csv) · [192 checks](results/brackets_curves.csv) |
 | [06b · Learning from partial tables](studies/06-training.md) | Paired training and transfer across widths, trees and coverage | [Protocol](studies/06-training-plan.md) · [Code](experiments/brackets.py) · [288 primary](results/brackets_primary.csv) · [288 across operations](results/brackets_operators.csv) |

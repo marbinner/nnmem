@@ -1,0 +1,13 @@
+dataset,arch,optimizer,objective,preprocessing,metric,a,b,seeds,no_hit_a,no_hit_b,nonfinite_a,nonfinite_b,wins_b,ties,wins_a,median_a,median_b,median_paired_ratio,mean_update_saving
+cifar,relu_1_bias,adam,ce,raw,loss_epoch,original,random,16,0,0,0,0,16,0,0,166.5,77.5,2.22456279809221,408.75
+cifar,relu_1_bias,adam,ce,raw,loss_epoch,original,maxcut,16,0,0,0,0,16,0,0,166.5,76.0,2.282707961087949,414.25
+cifar,relu_1_bias,adam,ce,raw,loss_epoch,original,mincut,16,0,0,0,0,7,6,3,166.5,162.0,1.0,51.25
+cifar,relu_1_bias,adam,ce,raw,loss_epoch,random,maxcut,16,0,0,0,0,8,2,6,77.5,76.0,1.0185185185185186,5.5
+cifar,relu_1_bias,adam,ce,raw,perfect_epoch,original,random,16,0,0,0,0,16,0,0,137.0,60.5,2.4519607843137257,340.0
+cifar,relu_1_bias,adam,ce,raw,perfect_epoch,original,maxcut,16,0,0,0,0,16,0,0,137.0,59.5,2.496810207336523,349.25
+cifar,relu_1_bias,adam,ce,raw,perfect_epoch,original,mincut,16,0,0,0,0,7,6,3,137.0,132.0,1.0,50.25
+cifar,relu_1_bias,adam,ce,raw,perfect_epoch,random,maxcut,16,0,0,0,0,8,5,3,60.5,59.5,1.01,9.25
+cifar,relu_1_bias,adam,ce,raw,p90_epoch,original,random,16,0,0,0,0,16,0,0,74.0,30.5,2.543103448275862,194.5
+cifar,relu_1_bias,adam,ce,raw,p90_epoch,original,maxcut,16,0,0,0,0,16,0,0,74.0,31.0,2.4874551971326166,191.5
+cifar,relu_1_bias,adam,ce,raw,p90_epoch,original,mincut,16,0,0,0,0,6,6,4,74.0,70.5,1.0,23.0
+cifar,relu_1_bias,adam,ce,raw,p90_epoch,random,maxcut,16,0,0,0,0,3,4,9,30.5,31.0,0.9704861111111112,-3.0
