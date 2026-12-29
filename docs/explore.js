@@ -3,6 +3,7 @@ const $ = id => document.getElementById(id);
 const repo = 'https://github.com/marbinner/nnmem/blob/main/';
 const palette = ['#64efd0','#b49aff'];
 const pretty = v => Number.isFinite(v) ? v.toLocaleString('en-US',{maximumFractionDigits:3}) : 'Never';
+const compact = n => n>=1e6 ? (n/1e6).toFixed(1)+'M' : n>=1e4 ? (n/1e3).toFixed(1)+'k' : pretty(+n.toFixed(2));
 const option = (name, label, values, initial) => ({name, label, values, initial});
 const slider = (name, label, min, max, initial, step=.01) => ({name, label, min, max, initial, step});
 const lr = slider('lr','Learning rate η',.01,.99,.05);
@@ -75,6 +76,40 @@ const studies = [
         text:`At cosine ${rho}, the median was ${a} steps before the flip and ${b} after it. ${activation===1 ? 'The two series overlap exactly. Bias-free tanh is odd, so every update is invariant.' : 'The sign flip preserves all input singular values. This speed ratio is empirical and depends on the activation.'}`};
     }
   },
+{
+    id:'gap',code:'03',title:'Shrinking bias',report:'studies/03-numerics.md',
+    inputs:[option('power','Bias exponent γ',['0.25','0.5','0.75','1','1.25'],2),
+            slider('gapPower','Gap exponent j',6,30,30,4)],
+    method:'For δ = 2⁻ʲ and fixed hidden bias δᵞ, task A uses nearby inputs with opposing labels. Task B flips one input together with its label. Each point shows the median of 24 paired speed ratios from three network widths and eight mirrored starts. Flow trains both layers. Frozen uses only the gradients at initialization. Each vertical grid step multiplies the ratio by the same factor.',
+    file:'shrinking_flow.csv',
+    compute({power,gapPower}){
+      const rows=research.gaps[['0.25','0.5','0.75','1.0','1.25'][power]];
+      const point=(gapPower-6)/4;
+      const [j,a,b]=rows[point];
+      const limit=['The nonlinear ratio grows without bound.','The ratio grows only logarithmically in the inverse gap.','The limiting flow ratio is 2×, even as the frozen ratio grows without bound.','Both limiting flow times agree to leading order.','Both models predict a limiting ratio of 1×.'][power];
+      return {rows,title:'Time in A divided by time in B',names:['Flow','Frozen'],axis:'Gap exponent j · log vertical scale',
+        discrete:true,log:true,point,pointKey:'gapPower',
+        stats:[[compact(a)+'×','Flow ratio'],[compact(b)+'×','Frozen ratio']],
+        text:`At j = ${j}, a larger ratio means a greater advantage for the flipped task. ${limit} The calculation uses symmetric tanh networks with zero initial readout.`};
+    }
+  },
+  {
+    id:'stability',code:'03b',title:'Stability',report:'studies/03-stability.md',
+    inputs:[option('mode','Reduction order',['Tree','Serial','Tree + offset'],1),
+            option('flag','Outcome',['Large deviation','Timeout'],0),
+            option('point','Inspect gap exponent j',['7','9','11'],2)],
+    method:'Each rate is a multiple of the predicted stability threshold at the symmetric target crossing. We used 24 runs at each gap and rate, covering eight starts and three tasks. A large deviation means the output orthogonal to the label pattern exceeded 0.01 in magnitude. A timeout means the training error target was missed by twice the flow time, rounded up to whole steps. The perturbed tree adds 10⁻¹⁰ to one initial weight.',
+    file:'transverse_gd.csv',
+    compute({mode,flag,point}){
+      const key=['tree','serial','perturbed'][mode];
+      const rows=research.stability[key+'0.75'].map((r,i)=>[r[0],r[flag+1],research.stability[key+'1.5'][i][flag+1]]);
+      const [j,a,b]=rows[point];
+      return {rows,title:flag?'Runs that timed out':'Runs with a large deviation',names:['0.75 × rate','1.5 × rate'],
+        axis:'Gap exponent j · 24 runs per point',discrete:true,point,ceiling:24,
+        stats:[[a+'/24','Lower rate'],[b+'/24','Higher rate']],
+        text:`At j = ${j} the rates bracket our predicted local stability threshold. ${['The balanced sum preserves mirror symmetry at both rates.','Serial addition introduces tiny rounding differences. The higher rate can amplify them.','A tiny initial weight change breaks the symmetry even with balanced sums.'][mode]} ${flag?'A timeout leaves eventual convergence open.':'A deviation need not cause a timeout.'}`};
+    }
+  },
   {
     id:'width',title:'Network width',report:'PILOT.md#4-how-far-can-initialization-predict-training',
     inputs:[labels,option('point','Inspect hidden units',['64','256','1,024','4,096'],0)],
@@ -121,18 +156,28 @@ function draw() {
   const {rows,names,discrete,threshold,point} = result;
   const W = svg.clientWidth, H = svg.clientHeight;
   if (W < 80 || H < 80) return;
-  const left = W<420 ? 35 : 46, right = W-19, top=12, bottom=H-29;
+  const left = W<420 ? 39 : 51, right = W-19, top=12, bottom=H-29;
   const n = rows.length-1;
   const max = Math.max(...rows.map(r=>Math.max(r[1],r[2])));
   const dy = discrete && !result.unitScale ? Math.max(1,Math.ceil(max/4/(max>500?50:10))*(max>500?50:10)) : .25;
+  const min = Math.min(...rows.map(r=>Math.min(r[1],r[2])));
+  const low = result.log ? Math.floor(Math.log10(min)) : 0;
+  const high = result.log ? Math.max(low+1,Math.ceil(Math.log10(max))) : (result.ceiling || 4*dy);
+  const lines = result.log ? Math.min(5,high-low) : 4;
+  const logMark = z => {
+    const power=Math.round(z);
+    if(power!==z) return compact(10**z);
+    return power>=-2 && power<=3 ? pretty(10**power) : '10'+String(power).split('').map(v=>v==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+v]).join('');
+  };
   const x = i => left + i*(right-left)/n;
-  const y = a => bottom - a*(bottom-top)/(4*dy);
+  const y = a => bottom - ((result.log ? Math.log10(a) : a)-low)*(bottom-top)/(high-low);
   let s = '';
   const line = (x1,y1,x2,y2,attrs='')=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#29313c" ${attrs}/>`;
-  for(let j=0;j<=4;j++) {
-    const z = y(j*dy);
+  for(let j=0;j<=lines;j++) {
+    const level = result.log ? Math.round(low+j*(high-low)/lines) : j*high/lines;
+    const z = y(result.log ? 10**level : level);
     s+=line(left,z,right,z);
-    s+=`<text x="${left-10}" y="${z+4}" text-anchor="end">${pretty(j*dy)}</text>`;
+    s+=`<text x="${left-10}" y="${z+4}" text-anchor="end">${result.log?logMark(level):pretty(level)}</text>`;
   }
   const ticks = discrete ? Math.min(n, W<410?5:11) : Math.min(n, W<480?4:6);
   for(let k=0;k<=ticks;k++) {
@@ -178,7 +223,7 @@ function draw() {
     const i=index(e);
     if(result.pointKey){
       const slider = $(result.pointKey);
-      slider.value = i+1;
+      slider.value = +slider.min+i*Number(slider.step);
       slider.dispatchEvent(new Event('input'));
     } else if(discrete) $('inputs').querySelectorAll('[data-key="point"] button')[i].click();
     inspect(i);
@@ -236,7 +281,7 @@ function setStudy(next) {
       const input=block.querySelector('input');
       function display(){
         state[name]=input.valueAsNumber;
-        block.querySelector('output').value=state[name].toFixed(field.step===1?0:field.step===.001?3:2);
+        block.querySelector('output').value=state[name].toFixed(field.step>=1?0:field.step===.001?3:2);
         input.style.setProperty('--val',(state[name]-min)*100/(max-min)+'%');
       }
       input.oninput=()=>{display();update()};
@@ -249,7 +294,7 @@ function setStudy(next) {
 
 studies.forEach((s,i)=>{
   const button=document.createElement('button');
-  button.innerHTML=`<span>${["00","00b","01","02","P1","P2"][i]}</span>${s.title}`;
+  button.innerHTML=`<span>${s.code || (["00","00b","01","02"][i] ?? (s.id==="width"?"P1":"P2"))}</span>${s.title}`;
   button.onclick=()=>{
     setStudy(s);
     const query=new URL(location.href);
@@ -262,14 +307,28 @@ $('reset-all').onclick=()=>setStudy(study);
 const initialStudy=new URLSearchParams(location.search).get('study');
 setStudy(studies.find(s=>s.id===initialStudy) || studies[2]);
 new ResizeObserver(draw).observe($('plot'));
-research.findings.forEach(([id,kind,path,text])=>{
+research.findings.slice().sort((a,b)=>b[0].localeCompare(a[0],undefined,{numeric:true})).forEach(([id,kind,path,text])=>{
   const entry=document.createElement('a');
   entry.className='entry';
   entry.id=id;
   entry.href=repo+path;
+  entry.dataset.kind=kind.toLowerCase();
   entry.innerHTML='<span class="mono"></span><div><h3></h3><p></p></div><svg class="icon"><use href="#arrow"/></svg>';
   entry.querySelector('span').textContent=id;
   entry.querySelector('h3').textContent=kind;
   entry.querySelector('p').textContent=text;
   $('entries').append(entry);
 });
+
+function filterLog(){
+  const query=$('find').value.toLowerCase().trim();
+  const category=$('evidence').value;
+  let matches=0;
+  for(const entry of $('entries').children){
+    entry.hidden=!(entry.dataset.kind.includes(category) && entry.textContent.toLowerCase().includes(query));
+    if(!entry.hidden) matches++;
+  }
+  $('matches').textContent=matches+' of '+research.findings.length+' findings';
+}
+$('find').oninput=$('evidence').onchange=filterLog;
+filterLog();

@@ -1,5 +1,7 @@
 # 03 · A speedup that stops growing
 
+[Proof of the limits](03-proof.md) · [Instability test](03-stability.md) · [Interactive results](https://marbinner.github.io/nnmem/?study=gap#experiments)
+
 The [predictions recorded before these runs](https://github.com/marbinner/nnmem/blob/b07dbbf/studies/03-predictions.md) compare two observations and a trainable tanh network with a fixed hidden shift. Shrinking the input gap and the shift together provides a stringent test of an initial-gradient explanation. Every point on a curve below uses **the same** initialization in the two tasks.
 
 ## What changed

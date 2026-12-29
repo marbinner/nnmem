@@ -55,3 +55,29 @@ class TanhPairChecks(unittest.TestCase):
             u, z = initial_modes(p, q, d, b, flip)
             features = np.tanh(x @ np.stack((p, q))+b)
             np.testing.assert_allclose(abs(y @ features/2), psi(np.sinh(u)**2, z)[0])
+
+
+class CrossChecks(unittest.TestCase):
+    def test_full_hessian(self):
+        from experiments.validate_shrinking import hessian
+        rng = np.random.default_rng(7331)
+        theta = rng.standard_normal(24)
+        x, y = observations(.3, True)
+
+        def grad(t):
+            f, jac = predictions(x, t, .3)
+            return jac.T @ (f-y)/2
+
+        eps=1e-5
+        finite=np.column_stack([(grad(theta+v)-grad(theta-v))/(2*eps)
+                                for v in eps*np.eye(24)])
+        np.testing.assert_allclose(hessian(x,y,theta,.3),finite,atol=1e-9)
+
+    def test_reconstruction_and_transverse_limit(self):
+        from experiments.transverse import local_check
+        for C in (0,1,2):
+            row = local_check(8,7314,18,C)
+            self.assertGreater(row['cosine'], .99999)
+            self.assertLess(abs(row['scaled']/row['prediction']-1), 5e-5)
+            self.assertAlmostEqual(row['below'], -.5, places=4)
+            self.assertAlmostEqual(row['above'], -2, places=4)

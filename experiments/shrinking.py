@@ -62,7 +62,7 @@ def psi(sinh2u, z):
     return phi, dz, (1+a)/den
 
 
-def flow(p, q, delta, bias, flipped, tol=2.e-9, method='DOP853'):
+def flow(p, q, delta, bias, flipped, tol=2.e-9, method='DOP853', return_weights=False):
     """Return true time, frozen time, terminal residual and function evaluations.
 
     Instead of directly integrating the stiff common preactivation, integrate
@@ -76,6 +76,8 @@ def flow(p, q, delta, bias, flipped, tol=2.e-9, method='DOP853'):
     # Set a dimensionless clock, independent of the proposed crossover curve.
     scale = delta + root*np.mean(z0**2)
     if not np.any(z0):
+        if return_weights:
+            raise ValueError('Unreachable target')
         return np.inf, np.inf, 1., 0
     phi0 = psi(s0, z0)[0]
     tangent = -log(1-H)/np.mean(phi0**2)
@@ -109,7 +111,15 @@ def flow(p, q, delta, bias, flipped, tol=2.e-9, method='DOP853'):
     if result.status != 1 or len(result.t_events[0]) != 1:
         raise RuntimeError((m, delta, bias, flipped, result.message))
     final = state(result.y_events[0][-1])[-1]
-    return result.t_events[0][-1]*root/scale, tangent, 1-final, result.nfev
+    crossing = result.t_events[0][-1]*root/scale
+    if return_weights:
+        a, zn, ell = result.y_events[0][-1].reshape(3, m)
+        u = np.arcsinh(np.sinh(u0) * np.exp(-ell/2))
+        sgn = np.sign(delta*q + (bias if flipped else 0.))
+        pf = (u - (0. if flipped else bias))/sqrt(1-delta**2)
+        qf = (sgn*zn*unit - (bias if flipped else 0.))/delta
+        return crossing, np.concatenate([a*sgn, pf, qf])
+    return crossing, tangent, 1-final, result.nfev
 
 
 def critical_time(C):
