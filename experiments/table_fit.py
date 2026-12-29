@@ -187,8 +187,9 @@ def train(
     initial=None,
     checkpoints=(0, 1, 10, 25, 50, 100, 200, 500, 1000),
     keep_weights=False,
+    extra_gradient=None,
 ):
-    """All updates use the training mask. No early stopping or test-based selection."""
+    """Table gradients use the mask. An optional extra gradient adds supervision."""
     if values is None:
         values = truth(cfg)
     q = len(values)
@@ -239,6 +240,8 @@ def train(
             grad = back(((prob - (y + 1 / q)) * train_rows) / n)
         else:
             raise ValueError(cfg.objective)
+        if extra_gradient is not None:
+            grad += extra_gradient(weights)
         # Adam with optional decoupled weight decay.
         m = 0.9 * m + 0.1 * grad
         v = 0.999 * v + 0.001 * grad * grad

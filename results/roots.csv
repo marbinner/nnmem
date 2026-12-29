@@ -1,0 +1,7 @@
+task,left_signs,left_symbols,right_edges,right_components,right_free_scales,right_signs,right_symbols
+identity,32768,16,15,15,0,32768,16
+linear,32768,16,15,5,0,32,1
+shear,32768,16,39,2,0,4,1
+half,32768,16,51,2,0,4,1
+quarter,32768,16,99,2,0,4,1
+mixed,32768,16,132,1,0,2,1

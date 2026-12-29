@@ -223,6 +223,28 @@ const studies = [
     }
   },
   {
+    id:'words',code:'09',title:'New lengths',report:'studies/09-transfer.md',
+    inputs:[option('order','Which pair merges first?',['Left','Right'],0),
+            option('compare','Use one known pair',['Decode','Add to loss','Compare both'],0),
+            option('point','Inspect word length',[2,3,4,5,6,7],0),
+            selector('replicate','Paired seed',['Mean',...Array.from({length:64},(_,i)=>9100+i)],0)],
+    method:'A shared binary layer trained for 600 Adam steps on 25% of the Mixed triples. We evaluate all 256 pairs, the remaining 3,072 unseen triples and 8,192 sampled words at each longer length. No pair means triple training alone. Added to loss uses one extra randomly chosen pair during training. Decoded uses the same pair to reconstruct a discrete rule from the first model by querying at most 272 triple predictions. The decoder knows the grouping and assumes each row and column is a permutation. Each data point is one seed or the mean of 64 seeds.',
+    file:'word_transfer.csv',
+    compute({order,compare,point,replicate}){
+      const keys=[['none','decode'],['none','loss'],['loss','decode']][compare];
+      const names=keys.map(key=>({none:'No pair',loss:'Added to loss',decode:'Decoded'})[key]);
+      const [a,b]=keys.map(k=>research.words[(order?'right':'left')+k][replicate]);
+      const rows=a.map((v,i)=>[i+2,v,b[i]]);
+      const total=[256,3072,8192,8192,8192,8192][point].toLocaleString('en-US');
+      const text=(replicate?'Seed '+(9099+replicate):'Mean over 64 seeds')+' · '+total+(point===1?' unseen triples':' words of length '+(point+2))+' per seed. '+
+        (compare===2?'Both methods get one true pair. Only the decoder explicitly uses the fact that every row and column lists all 16 symbols.':
+        order?'With right grouping, two different unit-mass binary maps can give every triple score exactly. They disagree on every even-length answer.':
+        'With left grouping, 32,768 signed binary maps can solve every triple. Repeating an internal sign change twice hides it at odd lengths.');
+      return {rows,title:'Accuracy at new lengths',names,axis:'Symbols in each word',point,discrete:true,unitScale:true,
+        stats:[[probability(a[point]),names[0]],[probability(b[point]),names[1]]],text};
+    }
+  },
+  {
     id:'width',title:'Network width',report:'PILOT.md#4-how-far-can-initialization-predict-training',
     inputs:[labels,option('point','Inspect hidden units',['64','256','1,024','4,096'],0)],
     method:'We took 128 handwritten digits with balanced odd and even labels. The linearized model uses the initial gradient kernel to predict time to MSE ≤ 0.05. The trainable model updates both layers. The chart shows 20-run medians. Percentage errors are computed before taking medians.',
