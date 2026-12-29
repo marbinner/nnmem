@@ -482,6 +482,74 @@ const research = {
       ]
     ]
   },
+  "products": [
+    [
+      2,
+      119,
+      88,
+      116,
+      88,
+      5.893512224653641,
+      4.3433759057397365,
+      5.718391596530612,
+      4.3433759057397365
+    ],
+    [
+      4,
+      498,
+      170,
+      495,
+      170,
+      24.762759698705448,
+      8.352525605892986,
+      24.58751945040777,
+      8.352525605892986
+    ],
+    [
+      6,
+      2008,
+      250,
+      2004,
+      250,
+      100.16220475893176,
+      12.294686282389964,
+      99.98696405966639,
+      12.294686282389964
+    ],
+    [
+      8,
+      8041,
+      330,
+      8037,
+      330,
+      401.75517580012865,
+      16.217956742776636,
+      401.5799350991053,
+      16.217956742776636
+    ],
+    [
+      10,
+      32170,
+      410,
+      32166,
+      410,
+      1608.126759546991,
+      20.139185408949942,
+      1607.951518845961,
+      20.139185408949942
+    ],
+    [
+      12,
+      128681,
+      490,
+      128677,
+      490,
+      6433.613075758937,
+      24.060233745004524,
+      6433.437835057906,
+      24.060233745004524
+    ]
+  ],
   "findings": [
     [
       "F01",
@@ -560,6 +628,12 @@ const research = {
       "Proved and checked",
       "studies/03-stability.md",
       "The loss develops a sharp direction invisible on the symmetric trajectory. We derived its limiting curvature and used it to select two learning rates. Large deviations appeared in 0/72 serial runs below the predicted local threshold and 72/72 above it. This split is empirical."
+    ],
+    [
+      "F19",
+      "Proved and checked",
+      "studies/05-matched.md",
+      "Same labels, input geometry, initial kernel and first update, yet 128,681 vs 490 steps. In a three-factor network, two matched problems take inverse vs logarithmic time. The kernel's second derivative per example recovers the missing factor imbalance."
     ],
     [
       "F09",

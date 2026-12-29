@@ -157,7 +157,7 @@ def save(rows, name):
         wr = csv.DictWriter(file, fieldnames=rows[0], lineterminator='\n')
         wr.writeheader()
         wr.writerows(rows)
-    print(f"Wrote {len(rows)} paired measurements to {path.name}")
+    print(f"Wrote {len(rows)} records to {path.name}")
 
 
 if __name__ == '__main__':

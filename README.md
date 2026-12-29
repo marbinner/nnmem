@@ -30,6 +30,7 @@ The numbers below are stable references. **Proved** means the result follows und
 | F16 | [Proved and checked](studies/03-proof.md) | **A speedup that stops growing.** At δ = 2⁻³⁰ and bias δ⁰·⁷⁵ the median frozen-gradient speed ratio was 31,027×. Nonlinear tanh flow gave 1.94× in the mirrored two-example setup. The limiting ratio is 2× for flow and exact symmetric descent. |
 | F17 | [Measured](studies/03-numerics.md#an-unexpected-failure-of-ordinary-summation) | **The order of four additions changed the training outcome.** At δ = 2⁻¹⁴ and rate 0.1, all 64 symmetry-preserving runs met the target. All 64 serial-sum runs hit the six-million-step cap. This is a special initialization in double precision. |
 | F18 | [Proved and checked](studies/03-stability.md) | **The loss develops a sharp direction invisible on the symmetric trajectory.** We derived its limiting curvature and used it to select two learning rates. Large deviations appeared in 0/72 serial runs below the predicted local threshold and 72/72 above it. This split is empirical. |
+| F19 | [Proved and checked](studies/05-matched.md) | **Same labels, input geometry, initial kernel and first update, yet 128,681 vs 490 steps.** In a three-factor network, two matched problems take inverse vs logarithmic time. The kernel's second derivative per example recovers the missing factor imbalance. |
 
 ### Pilot observations
 
@@ -48,7 +49,7 @@ The numbers below are stable references. **Proved** means the result follows und
 
 ## Open questions
 
-Work in progress · [03c · An additive time prediction](studies/03-offset-predictions.md) · [04 · Search on real inputs](studies/04-search-plan.md) · [05 · Matched initial kernels](studies/05-predictions.md) · [06 · Algebra and parentheses](studies/06-predictions.md)
+Work in progress · [03c · An additive time prediction](studies/03-offset-predictions.md) · [04 · Search on real inputs](studies/04-search-plan.md) · [06 · Algebra and parentheses](studies/06-predictions.md)
 
 - **Q01 · From the first step to the whole trajectory.** Can evolving directional sensitivity explain the signed prediction error in F12? Compare a constant kernel, a scalar rescaling and a freshly measured kernel at matched checkpoints.
 - **Q02 · From one pair to interacting pairs.** Which cross-pair correlations invalidate F04? Keep the random bits fixed while tuning the cross-pair inner products.
@@ -67,6 +68,7 @@ Use Python 3.12 and install `requirements.txt` in a virtual environment. No GPU 
 | [02 · Sign symmetry](studies/02-sign-symmetry.md) | 32 pairs, 64 independent labels, three activations | [symmetry.py](symmetry.py) · [189 paired runs](results/symmetry.csv) |
 | [03 · Shrinking bias](studies/03-numerics.md) | Nonlinear flow and sensitivity to summation order | [Protocol](studies/03-predictions.md) · [Code](experiments/shrinking.py) · [1,344 pairs](results/shrinking_flow.csv) |
 | [03b · Stability](studies/03-stability.md) | Full Hessians and perturbed descent | [Proof](studies/03-proof.md) · [Code](experiments/transverse.py) · [288 Hessians](results/transverse_local.csv) · [432 runs](results/transverse_gd.csv) |
+| [05 · Matched kernels](studies/05-matched.md) | Train a product of three linear features on matched rotated inputs | [Protocol](studies/05-predictions.md) · [Code](experiments/product.py) · [96 pairs](results/product_gd.csv) · [Integrals](results/product_flow.csv) |
 | [Pilot](PILOT.md) | Trainable ReLU networks, input noise, label dependence and width | [Reproduction instructions](PILOT.md#reproduce) · [All results](results/) |
 
 ```sh
