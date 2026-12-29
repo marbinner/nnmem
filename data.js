@@ -13084,6 +13084,18 @@ const research = {
       "Centering the logits along three axes raised accuracy from 2.86% to 88.83%. This exploratory result used a cross-entropy ReLU MLP on Mixed L and the full input grid, without unseen labels. Four-bit addition went from 2.64% to 85.81%, while shuffled labels stayed near chance."
     ],
     [
+      "F45",
+      "Measured",
+      "studies/07-unseen.md",
+      "Unseen scores alone give 86.22% versus 3.10% raw. On four-bit addition with renamed symbols, 12 fresh ReLU models fit all training answers. Removing all effects explainable by pairs from only the unseen logits gave 76.66–94.73% with no labels in the projection. Shuffled labels averaged 6.02%."
+    ],
+    [
+      "F46",
+      "Measured",
+      "studies/07-unseen.md#what-distinguishes-the-algebras",
+      "The same projection varies across all five abelian groups of order 16. Unseen-only accuracy was 86.22%, 50.30%, 30.69%, 29.73% and 21.02% as the number of nonconstant real characters fell from 15 to one. The last lost to a label-only control. Two nonabelian groups with seven such characters differed by 11.28 points."
+    ],
+    [
       "F42",
       "Proved and checked",
       "studies/10-encoding.md",
