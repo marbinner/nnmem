@@ -56,6 +56,10 @@ python exact_pairs.py
 python symmetry.py
 ```
 
+## Interactive explorer
+
+Open [the live explorer](https://marbinner.github.io/nnmem/) or open `docs/index.html` locally. The two simplest studies compute curves from their equations in the browser. The others plot results from the CSV files. Run `python build_site.py` after editing this index or regenerating measurements. The site has no third-party scripts or tracking.
+
 ## Updating the research record
 
 For every release, add new findings to this README with a stable ID, evidence type, assumptions and a link to the derivation or measurements. Preserve counterexamples and discrepancies. If a finding changes, correct its entry and link to the new evidence. Keep untested predictions under open questions.
