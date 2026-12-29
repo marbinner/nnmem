@@ -128,6 +128,24 @@ const studies = [
         text:`At j = ${j}, A needs ${pretty(a)} ${method?'time units':'steps'} and B needs ${pretty(b)}. Two weak features grow slowly together. A strong feature paired with a weaker one accelerates the start. The initial kernel sees only their product.`};
     }
   },
+{
+    id:'brackets',code:'06',title:'Parentheses',report:'studies/06-parentheses.md',
+    inputs:[option('family','Operation on 16 symbols',research.brackets.map(r=>r.name),5),
+            slider('capacity','Product units',0,140,64,1)],
+    method:'Each operation has the form x ∗ y = x + P(y) using four-bit coordinatewise addition modulo two. The curves give the smallest possible normalized squared error on all 4,096 triples, with centered one-hot targets. Each product unit multiplies three learned scalar lookups and has a learned vector readout. The optimum is computed from character coefficients. This is a representation limit. Classification and training dynamics are separate questions.',
+    file:'brackets_exact.csv',
+    compute({family,capacity}){
+      const {rank,code,matrix}=research.brackets[family];
+      const energy=matrix.flat().map(x=>x*x).sort((a,b)=>b-a);
+      const rows=Array.from({length:141},(_,h)=>[h,Math.max(0,15-h)/15,energy.slice(h).reduce((a,b)=>a+b,0)/240]);
+      const pct=x=>(100*x).toFixed(1)+'%';
+      const [h,l,r]=rows[capacity];
+      return {rows,title:'Best achievable error',names:['(x ∗ y) ∗ z','x ∗ (y ∗ z)'],axis:'Number of product units',
+        point:capacity,pointKey:'capacity',highlight:true,unitScale:true,
+        stats:[[pct(l),'Left error'],[pct(r),'Right error']],
+        text:`With ${h} units, these are the lowest errors attainable. Exact scores need 15 units on the left and ${rank} on the right. For the right task, ${code} units suffice to classify every triple correctly. ${family===0?'The group operation is associative.':'The two answers agree on just 1 in 16 triples.'}`};
+    }
+  },
   {
     id:'width',title:'Network width',report:'PILOT.md#4-how-far-can-initialization-predict-training',
     inputs:[labels,option('point','Inspect hidden units',['64','256','1,024','4,096'],0)],
@@ -204,14 +222,14 @@ function draw() {
   }
   if(threshold) s+=line(left,y(.05),right,y(.05),'stroke-dasharray="5 5" style="stroke:#707882"')+
     `<text text-anchor="end" x="${right}" y="${y(.05)-7}">0.05</text>`;
-  if(discrete) s+=line(x(point),top,x(point),bottom,'stroke-dasharray="3 4" style="stroke:#7b8290"');
+  if(discrete || result.highlight) s+=line(x(point),top,x(point),bottom,'stroke-dasharray="3 4" style="stroke:#7b8290"');
   for(const k of [1,0]) {
     const col=palette[k], coord=i=>`${x(i).toFixed(2)},${y(rows[i][k+1]).toFixed(2)}`;
     const path = 'M'+rows.map((_,i)=>coord(i)).join('L');
     if(!discrete) s+=`<defs><linearGradient id="g${k}" x2="0" y2="1"><stop stop-color="${col}" stop-opacity=".15"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${path}L${right},${bottom}H${left}Z" fill="url(#g${k})"/>`;
     s+=`<path d="${path}" stroke="${col}" stroke-width="2.6" stroke-linejoin="round" fill="none" ${k===1 && rows.every(r=>r[1]===r[2])?'style="stroke-width:6"':''}/>`;
     rows.forEach((r,i)=>{
-      if(!discrete && !(threshold && r[k+1]<=.05 && rows[i-1]?.[k+1]>.05)) return;
+      if(!discrete && !(result.highlight && i===point) && !(threshold && r[k+1]<=.05 && rows[i-1]?.[k+1]>.05)) return;
       const radius=(i===point ? 6 : 4);
       s+=`<g transform="translate(${coord(i)})" stroke="#10141b" stroke-width="1.6" fill="${col}">`+
         (k===0?`<circle r="${radius}"/>`:`<rect x="-${radius}" y="-${radius}" width="${2*radius}" height="${2*radius}" rx="1"/>`)+'</g>';

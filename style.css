@@ -148,3 +148,7 @@ footer .brand{font-size:20px;color:white}
   .stats{column-gap:19px;row-gap:12px}.stats strong{font-size:23px}
   .choice button{font-size:12px}.tabs{column-gap:16px}
 }
+[data-key="family"] .choice{display:grid;grid-template-columns:repeat(3,1fr)}
+.feature{display:flex;align-items:center;gap:14px;color:#ddf9f4;padding:12px 16px;margin:22px 0 14px;border:1px solid #234840;border-radius:9px;font-size:14px;background:linear-gradient(105deg,#0f2524,#0f191d 70%)}
+.feature .mono{color:var(--mint);flex-shrink:0}.feature .icon{margin-left:auto}
+@media(max-width:600px){.feature{display:grid;grid-template-columns:1fr auto;font-size:13px;gap:6px 14px}.feature span{grid-column:1}.feature .icon{grid-area:1/2/3/3}}
