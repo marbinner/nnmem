@@ -1,5 +1,7 @@
 # 06b · When perfect recall hides a generalization gap
 
+[Follow-up with ordinary ReLU and cubic MLPs](06-mlp.md)
+
 [Fixed training plan](https://github.com/marbinner/nnmem/blob/57c9f47/studies/06-training-plan.md) · [Earlier predictions](https://github.com/marbinner/nnmem/blob/c39c499/studies/06-predictions.md) · [Exact width theorem](06-parentheses.md) · [Paired results](../results/brackets_paired.csv)
 
 We trained on **one quarter of the 4,096 triples** in the Mixed operation. Two widths of the same product network achieved 100% training accuracy on every seed. The 64-unit network scored **94.58%** on unseen right-bracketed triples. The 256-unit network scored **32.22%**. The smaller model won on all 12 paired draws. It took longer to memorize the training labels and lacked the capacity to reproduce all the correct score vectors.

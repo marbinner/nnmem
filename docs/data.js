@@ -3956,6 +3956,18 @@ const research = {
       "Measured",
       "studies/06-simple-rule.md",
       "Higher accuracy hid a failure to learn the exceptions. On 16 fresh splits, accuracy on unseen triples rose from 63.38% to 80.68% after the refit. Accuracy on systematic exceptions fell from 16.19% to 0.91%. The new predictions agreed with a specific simpler rival rule on 98.92% of unseen triples."
+    ],
+    [
+      "F28",
+      "Measured",
+      "studies/06-mlp.md",
+      "Perfect training accuracy with unseen accuracy far below guessing. On 25% of Mixed R, an ordinary ReLU MLP fit every label in eight runs. Average unseen accuracy was 1.36% against 6.25% for uniform guessing. A cubic MLP got 6.49% on R and 100% on L."
+    ],
+    [
+      "F29",
+      "Measured",
+      "studies/06-mlp.md#did-more-data-hurt",
+      "A ReLU MLP did better on the examples it never saw. On Mixed L at rate 0.025, excluding half the triples raised accuracy on that same half from 20.90% to 75.76%. Full-table training left at least 240 of 256 units inactive. At rate 0.005 all units activated somewhere and full-table accuracy reached 100%."
     ]
   ]
 };
