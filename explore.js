@@ -1,0 +1,253 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const repo = 'https://github.com/marbinner/nnmem/blob/main/';
+const palette = ['#64efd0','#b49aff'];
+const pretty = v => Number.isFinite(v) ? v.toLocaleString('en-US',{maximumFractionDigits:3}) : 'Never';
+const option = (name, label, values, initial) => ({name, label, values, initial});
+const slider = (name, label, min, max, initial) => ({name, label, min, max, initial});
+const lr = slider('lr','Learning rate η',.01,.99,.05);
+const steps = c => c === 1 ? Infinity : c === 0 ? 1 : Math.ceil(Math.log(.05)/(2*Math.log(c)));
+const labels = option('labels','Training labels',['True parity','Shuffled'],1);
+
+// Each row is the x value followed by the two plotted values.
+const studies = [
+  {
+    id:'bit', title:'One bit', report:'studies/00-one-bit.md',
+    inputs:[lr,slider('noise','Observation noise σ',0,.5,.10)],
+    method:'One scalar starts at zero. The target is a single fair sign. Curves show the exact squared error and the probability of incorrectly decoding the sign from a Gaussian-noisy observation of the parameter. Noise is added only at readout. The normal CDF is evaluated numerically.',
+    compute({lr,noise}) {
+      const t = steps(1-lr);
+      const rows = Array.from({length:Math.ceil(t*1.5)+1},(_,i)=>{
+        const residual = (1-lr)**i;
+        return [i, residual**2, i===0 ? .5 : noise===0 ? 0 : tail((1-residual)/noise)];
+      });
+      return {rows, title:'Error over training', names:['Squared error','Bit error probability'], axis:'Gradient steps',
+        stats:[['1','Step to encode sign'],[pretty(t),'Steps to MSE ≤ 0.05']],
+        text:`The exact parameter reveals the sign on step one. With σ = ${noise.toFixed(2)}, the optimal decoder misreads ${(100*rows[1][2]).toFixed(1)}% of first-step observations. Noise changes what the observer can recover without changing the training trajectory.`};
+    }
+  },
+  {
+    id:'pairs', title:'Input similarity', report:'studies/01-two-inputs.md',
+    inputs:[slider('rho','Input similarity ρ',0,1,.80),lr,option('relation','Label relationship',['Matching','Opposite'],1)],
+    method:'Analytic curves for two unit vectors with cosine similarity ρ. A fair random sign determines the first label. The second copies or flips it. From zero, full-batch gradient descent minimizes half the sum of squared errors. Each update multiplies the residual by 1 − η(1 ± ρᵖ). Linear features use p = 1 and quadratic features use p = 2. The independent numerical sweep checks a discrete subset of the slider settings.',
+    file:'exact_pairs.csv',
+    compute({rho,lr,relation}) {
+      const factors = [1,2].map(p=>Math.abs(1 - lr*(1 + (relation ? -1 : 1)*rho**p)));
+      const [a,b] = factors.map(steps);
+      const end = isFinite(a) ? Math.max(5,Math.ceil(a*1.22),Math.ceil(b*1.22)) : 100;
+      const rows = Array.from({length:end+1},(_,t)=>[t, ...factors.map(f=>f**(2*t))]);
+      let text;
+      if (!isFinite(a)) text = 'Identical inputs carry conflicting labels. Both models remain at zero output, so neither can reach the target.';
+      else if (a === b) text = 'Both models first reach the target on the same update. Try changing the label relationship, similarity or learning rate.';
+      else text = `${a < b ? 'Linear' : 'Quadratic'} features reach the loss target in ${pretty(Math.abs(a-b))} fewer ${Math.abs(a-b)===1 ? 'step' : 'steps'}. ${relation ? 'Squaring the similarity makes it easier to separate the two opposing targets.' : a < b ? 'The shared target benefits from greater similarity in the linear representation.' : 'The larger linear update overshoots the target. Quadratic features now converge faster.'}`;
+      return {rows, title:'Mean squared error', names:['Linear','Quadratic'], axis:'Gradient steps', threshold:true,
+        stats:[[pretty(a),'Linear steps'],[pretty(b),'Quadratic steps']], text};
+    }
+  },
+  {
+    id:'symmetry', title:'Sign symmetry', report:'studies/02-sign-symmetry.md',
+    inputs:[option('activation','Activation',['ReLU','Tanh','Tanh + bias'],0),
+            option('point','Inspect original similarity',['0','0.9','0.99'],2)],
+    method:'We flipped one input and its label in each of 32 pairs, preserving the joint second moments. A 128-unit network trained both layers from matched starts. The chart compares median steps to MSE ≤ 0.05 at three discrete settings. The speed ratio is the median of 21 within-seed ratios. The fixed tanh bias is +0.5.',
+    file:'symmetry.csv',
+    compute({activation,point}) {
+      const rows = research.flips[['relu','tanh','shifted_tanh'][activation]];
+      const [rho, a, b, ratio, wins] = rows[point];
+      return {rows,title:'Median steps to target',names:['Original','Flipped'],axis:'Original pair cosine · discrete settings',discrete:true,point,
+        stats:[[ratio.toFixed(2)+'×','Paired speed ratio'],[wins+'/21','Flipped faster']],
+        text:`At cosine ${rho}, the median was ${a} steps before the flip and ${b} after it. ${activation===1 ? 'The two series overlap exactly. Bias-free tanh is odd, so every update is invariant.' : 'The sign flip preserves all input singular values. This speed ratio is empirical and depends on the activation.'}`};
+    }
+  },
+  {
+    id:'width',title:'Network width',report:'PILOT.md#4-how-far-can-initialization-predict-training',
+    inputs:[labels,option('point','Inspect hidden units',['64','256','1,024','4,096'],0)],
+    method:'We took 128 handwritten digits with balanced odd and even labels. The linearized model uses the initial gradient kernel to predict time to MSE ≤ 0.05. The trainable model updates both layers. The chart shows 20-run medians. Percentage errors are computed before taking medians.',
+    file:'runs.csv',
+    compute({labels, point}) {
+      const rows = research.widths[labels?'shuffled':'parity'];
+      const [m,real,pred,error] = rows[point];
+      return {rows,title:'Steps to target',names:['Measured','Predicted'],axis:'Hidden units · discrete settings',discrete:true,point,
+        stats:[[pretty(real),'Measured steps'],[pretty(pred),'Predicted steps']],
+        text:`At width ${pretty(m)}, the median absolute prediction error was ${error.toFixed(1)}%. The prediction freezes the gradients at initialization. The measured network can change them during training.`};
+    }
+  },
+  {
+    id:'noise',title:'Input noise',report:'PILOT.md#2-separate-memorization-from-generalization-on-digits',
+    inputs:[option('metric','Measurement',['Loss target','Test accuracy','Perfect fit'],0),
+            option('point','Inspect noise level',['0','0.25','0.5','0.75','1'],0)],
+    method:'We mixed each centered digit with an independent random direction and normalized the result. At level 1 there is no image signal. The test target is always true parity. The chart uses 20-run medians at width 256. Perfect fit is the first step with all training signs correct. Test accuracy is evaluated at the first training MSE ≤ 0.05.',
+    file:'runs.csv',
+    compute({metric,point}) {
+      const {parity,shuffled} = research.noise;
+      const rows = parity.map((row,i)=>[row[0], row[metric+1], shuffled[i][metric+1]]);
+      const [level, a, b] = rows[point];
+      const suffix = metric===1 ? '%' : '';
+      return {rows, title:['Steps to loss target','Held-out accuracy (%)','Steps to perfect fit'][metric],
+        names:['True parity','Shuffled'],discrete:true,axis:'Noise mixing parameter',point,
+        stats:[[pretty(+a.toFixed(1))+suffix,'True parity'],[pretty(+b.toFixed(1))+suffix,'Shuffled labels']],
+        text:`At noise level ${level}, the network trained on shuffled labels got ${shuffled[point][2].toFixed(1)}% of held-out parity labels right. Replacing the digits entirely with noise made fitting shuffled labels faster in all 20 runs.`};
+    }
+  }
+];
+
+// Abramowitz and Stegun 26.2.17 for the upper tail of a standard normal.
+function tail(z) {
+  const t = 1/(1+.2316419*z);
+  return Math.exp(-z*z/2)/Math.sqrt(2*Math.PI) * t *
+    (.319381530 + t*(-.356563782 + t*(1.781477937 + t*(-1.821255978 + t*1.330274429))));
+}
+
+let study, state, result;
+const svg = $('chart');
+function draw() {
+  if (!result) return;
+  const {rows,names,discrete,threshold,point} = result;
+  const W = svg.clientWidth, H = svg.clientHeight;
+  if (W < 80 || H < 80) return;
+  const left = W<420 ? 35 : 46, right = W-19, top=12, bottom=H-29;
+  const n = rows.length-1;
+  const max = Math.max(...rows.map(r=>Math.max(r[1],r[2])));
+  const dy = discrete ? Math.max(1,Math.ceil(max/4/(max>500?50:10))*(max>500?50:10)) : .25;
+  const x = i => left + i*(right-left)/n;
+  const y = a => bottom - a*(bottom-top)/(4*dy);
+  let s = '';
+  const line = (x1,y1,x2,y2,attrs='')=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#29313c" ${attrs}/>`;
+  for(let j=0;j<=4;j++) {
+    const z = y(j*dy);
+    s+=line(left,z,right,z);
+    s+=`<text x="${left-10}" y="${z+4}" text-anchor="end">${pretty(j*dy)}</text>`;
+  }
+  const ticks = discrete ? n : Math.min(n, W<480?4:6);
+  for(let k=0;k<=ticks;k++) {
+    const i = Math.round(k*n/ticks);
+    s+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${pretty(rows[i][0])}</text>`;
+  }
+  if(threshold) s+=line(left,y(.05),right,y(.05),'stroke-dasharray="5 5" style="stroke:#707882"')+
+    `<text text-anchor="end" x="${right}" y="${y(.05)-7}">0.05</text>`;
+  if(discrete) s+=line(x(point),top,x(point),bottom,'stroke-dasharray="3 4" style="stroke:#7b8290"');
+  for(const k of [1,0]) {
+    const col=palette[k], coord=i=>`${x(i).toFixed(2)},${y(rows[i][k+1]).toFixed(2)}`;
+    const path = 'M'+rows.map((_,i)=>coord(i)).join('L');
+    if(!discrete) s+=`<defs><linearGradient id="g${k}" x2="0" y2="1"><stop stop-color="${col}" stop-opacity=".15"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs><path d="${path}L${right},${bottom}H${left}Z" fill="url(#g${k})"/>`;
+    s+=`<path d="${path}" stroke="${col}" stroke-width="2.6" stroke-linejoin="round" fill="none" ${k===1 && rows.every(r=>r[1]===r[2])?'style="stroke-width:6"':''}/>`;
+    rows.forEach((r,i)=>{
+      if(!discrete && !(threshold && r[k+1]<=.05 && rows[i-1]?.[k+1]>.05)) return;
+      const radius=(i===point ? 6 : 4);
+      s+=`<g transform="translate(${coord(i)})" stroke="#10141b" stroke-width="1.6" fill="${col}">`+
+        (k===0?`<circle r="${radius}"/>`:`<rect x="-${radius}" y="-${radius}" width="${2*radius}" height="${2*radius}" rx="1"/>`)+'</g>';
+    });
+  }
+  svg.innerHTML = s+'<g id="cursor" visibility="hidden"></g>';
+  svg.setAttribute('aria-label',result.title+' by '+result.axis+'. '+names.join(' and ')+'. '+result.text);
+  const tip=$('tip');
+  tip.hidden=true;
+  function inspect(i) {
+    const row=rows[i];
+    $('cursor').innerHTML=line(x(i),top,x(i),bottom,'style="stroke:#97a5b8" stroke-dasharray="3 4"')+
+      palette.map((c,k)=>`<circle cx="${x(i)}" cy="${y(row[k+1])}" r="4.5" fill="${c}" stroke="#10141b"/>`).join('');
+    $('cursor').setAttribute('visibility','visible');
+    tip.innerHTML=`<strong>${result.axis.split(' ·')[0]} · ${pretty(row[0])}</strong>`+names.map((name,k)=>
+      `<br><span style="color:${palette[k]}">${name}</span> &nbsp; ${pretty(row[k+1])}`).join('');
+    tip.hidden=false;
+    tip.style.top='11px';
+    tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth,x(i)>W*.55?x(i)-tip.offsetWidth-12:x(i)+12))+'px';
+  }
+  let current=point??0;
+  const hide=()=>{tip.hidden=true;$('cursor').setAttribute('visibility','hidden')};
+  const index=e=>Math.max(0,Math.min(n,Math.round(n*(e.clientX-svg.getBoundingClientRect().left-left)/(right-left))));
+  svg.onpointermove=e=>inspect(current=index(e));
+  svg.onpointerleave=hide;
+  svg.onclick=e=>{
+    const i=index(e);
+    if(discrete) $('inputs').querySelectorAll('[data-key="point"] button')[i].click();
+    inspect(i);
+  };
+  svg.setAttribute('tabindex','0');
+  svg.onblur=hide;
+  svg.onkeydown=e=>{
+    if(e.key==='Escape') hide();
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault();
+      inspect(current=Math.min(n,Math.max(0,current+(e.key==='ArrowRight'?1:-1))));
+    }
+  };
+}
+
+function update() {
+  result=study.compute(state);
+  $('chart-title').textContent=result.title;
+  $('axis').textContent=result.axis;
+  $('legend').innerHTML=result.names.map((name,i)=>`<span><i style="--key:${palette[i]}"></i>${name}</span>`).join('');
+  $('stats').innerHTML=result.stats.map(([value,label])=>`<div><strong>${value}</strong><small>${label}</small></div>`).join('');
+  $('interpretation').textContent=result.text;
+  draw();
+}
+
+function setStudy(next) {
+  study=next;
+  const number=studies.indexOf(study);
+  [...$('tabs').children].forEach((button,i)=>button.setAttribute('aria-pressed',i===number));
+  const active=$('tabs').children[number];
+  const box=active.getBoundingClientRect(), strip=$('tabs').getBoundingClientRect();
+  if(box.left<strip.left || box.right>strip.right) $('tabs').scrollLeft+=box.left-strip.left-12;
+  $('report').href=repo+study.report;
+  $('control-title').textContent=number<2?'Parameters':'Compare runs';
+  $('methods').open=false;
+  $('method-body').innerHTML=`<p>${study.method}</p><a href="${repo+study.report}">Full study ↗</a>`+
+    (study.file?`<a href="${repo}results/${study.file}">Raw measurements ↗</a>`:'');
+  state={};
+  $('inputs').replaceChildren();
+  for(const field of study.inputs){
+    const {name,label,values,min,max,initial}=field;
+    state[name]=initial;
+    const block=document.createElement('div');
+    block.dataset.key=name;
+    if(values){
+      block.innerHTML=`<fieldset><legend>${label}</legend><div class="choice">${values.map((v,i)=>`<button type="button" aria-pressed="${i===initial}">${v}</button>`).join('')}</div></fieldset>`;
+      const choices=block.querySelectorAll('button');
+      choices.forEach((b,i)=>b.onclick=()=>{
+        state[name]=i;
+        choices.forEach(c=>c.setAttribute('aria-pressed',b===c));
+        update();
+      });
+    } else {
+      block.innerHTML=`<div class="field-label"><label for="${name}">${label}</label><output for="${name}"></output></div><input type="range" id="${name}" min="${min}" max="${max}" step=".01" value="${initial}"><div class="limits"><span>${min}</span><span>${max}</span></div>`;
+      const input=block.querySelector('input');
+      function display(){
+        state[name]=input.valueAsNumber;
+        block.querySelector('output').value=state[name].toFixed(2);
+        input.style.setProperty('--val',(state[name]-min)*100/(max-min)+'%');
+      }
+      input.oninput=()=>{display();update()};
+      display();
+    }
+    $('inputs').append(block);
+  }
+  update();
+}
+
+studies.forEach((s,i)=>{
+  const button=document.createElement('button');
+  button.innerHTML=`<span>${["00","01","02","P1","P2"][i]}</span>${s.title}`;
+  button.onclick=()=>{
+    setStudy(s);
+    const query=new URL(location.href);
+    query.searchParams.set('study',s.id);
+    history.replaceState(null,'',query);
+  };
+  $('tabs').append(button);
+});
+$('reset-all').onclick=()=>setStudy(study);
+const initialStudy=new URLSearchParams(location.search).get('study');
+setStudy(studies.find(s=>s.id===initialStudy) || studies[1]);
+new ResizeObserver(draw).observe($('plot'));
+research.findings.forEach(([id,kind,path,text])=>{
+  const entry=document.createElement('a');
+  entry.className='entry';
+  entry.href=repo+path;
+  entry.innerHTML='<span class="mono"></span><div><h3></h3><p></p></div><svg class="icon"><use href="#arrow"/></svg>';
+  entry.querySelector('span').textContent=id;
+  entry.querySelector('h3').textContent=kind;
+  entry.querySelector('p').textContent=text;
+  $('entries').append(entry);
+});
