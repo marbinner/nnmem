@@ -13082,6 +13082,24 @@ const research = {
       "Measured",
       "studies/07-scores.md#which-operations-show-the-largest-recovery",
       "Centering the logits along three axes raised accuracy from 2.86% to 88.83%. This exploratory result used a cross-entropy ReLU MLP on Mixed L and the full input grid, without unseen labels. Four-bit addition went from 2.64% to 85.81%, while shuffled labels stayed near chance."
+    ],
+    [
+      "F42",
+      "Proved and checked",
+      "studies/10-encoding.md",
+      "One redundant sign changes an exponential width requirement to a polynomial upper bound. To add 32 symbols modulo four, a shallow power network with two sign coordinates needs at least 601,080,390 units for exact scores. Appending the product of the signs gives an exact construction with 23,936. At that width the original inputs force at least 99.9858% of zero-predictor MSE."
+    ],
+    [
+      "F43",
+      "Proved and checked",
+      "studies/10-encoding.md#upper-bound-with-all-centered-lookups",
+      "Every fixed finite abelian group admits a polynomial-width construction with all centered symbol lookups available. At alphabet size q ≥ 3, q times the number of possible tail histograms suffices. This is an existence theorem for powers of degree equal to word length."
+    ],
+    [
+      "F44",
+      "Proved and checked",
+      "studies/10-cancellation.md",
+      "Minimizing cancellation removes the width advantage. On the four-symbol task every exact power network minimizing the expected sum of absolute neuron contributions ignores the extra sign. For length k ≥ 4 it requires at least 2ᵏ units. The minimum cost is explicit for every squared-error tolerance."
     ]
   ]
 };
