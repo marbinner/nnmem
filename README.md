@@ -74,6 +74,14 @@ The numbers below are stable references. **Proved** means the result follows und
 | F40 | [Measured](studies/07-scores.md#main-test) | **A network repeatedly guessed impossible answers.** On 25% of Mixed R at rate 0.005 with squared loss, 92.42% of unseen top guesses violated a known line constraint. Removing the lower-order terms raised unseen accuracy from 1.28% to 8.49%. A minimum-norm fit to the labels alone got 23.18%. |
 | F41 | [Measured](studies/07-scores.md#which-operations-show-the-largest-recovery) | **Centering the logits along three axes raised accuracy from 2.86% to 88.83%.** This exploratory result used a cross-entropy ReLU MLP on Mixed L and the full input grid, without unseen labels. Four-bit addition went from 2.64% to 85.81%, while shuffled labels stayed near chance. |
 
+### Encodings and depth
+
+| ID | Evidence | Finding |
+|---|---|---|
+| F42 | [Proved and checked](studies/10-encoding.md) | **One redundant sign changes an exponential width requirement to a polynomial upper bound.** To add 32 symbols modulo four, a shallow power network with two sign coordinates needs at least 601,080,390 units for exact scores. Appending the product of the signs gives an exact construction with 23,936. At that width the original inputs force at least 99.9858% of zero-predictor MSE. |
+| F43 | [Proved and checked](studies/10-encoding.md#upper-bound-with-all-centered-lookups) | **Every fixed finite abelian group admits a polynomial-width construction** with all centered symbol lookups available. At alphabet size q ≥ 3, q times the number of possible tail histograms suffices. This is an existence theorem for powers of degree equal to word length. |
+| F44 | [Proved and checked](studies/10-cancellation.md) | **Minimizing cancellation removes the width advantage.** On the four-symbol task every exact power network minimizing the expected sum of absolute neuron contributions ignores the extra sign. For length k ≥ 4 it requires at least 2ᵏ units. The minimum cost is explicit for every squared-error tolerance. |
+
 ## Open questions
 
 Work in progress · [03c · An additive time prediction](studies/03-offset-predictions.md) · [04 · Search on real inputs](studies/04-confirmation-plan.md) · [07c · Transfer beyond label constraints](studies/07-transfer-plan.md)
@@ -106,6 +114,7 @@ Use Python 3.12 and install `requirements.txt` in a virtual environment. No GPU 
 | [07b · Learning below chance](studies/07-scores.md) | Decompose three-way interactions in a ReLU network | [Code](experiments/below_chance.py) · [144 runs](results/below_chance.csv) · [96 controls](results/lookup.csv) |
 | [08 · Random signs in composition](studies/08-composition.md) | Entropy, optimal generalization and a gradient trajectory | [Protocol](studies/08-predictions.md) · [Proofs](studies/08-proof.md) · [Code](experiments/composition.py) · [5,760 graph records](results/composition_graph.csv) · [1,440 checkpoints](results/composition_learning.csv) |
 | [09 · New word lengths](studies/09-transfer.md) | Binary ambiguity, sign barriers and decoding from one anchor | [Protocol](studies/09-predictions.md) · [Proof](studies/09-roots.md) · [Code](experiments/word_transfer.py) · [384 outcomes](results/word_transfer.csv) · [Root counts](results/roots.csv) |
+| [10 · Redundant sign](studies/10-encoding.md) | Exact rational networks, width bounds and the cost of cancellation | [Code](experiments/encoding.py) · [17 certificates](results/encoding_exact.csv) · [Width](results/encoding_width.csv) · [Cost](studies/10-cancellation.md) · [Values](results/cancellation.csv) |
 | [Pilot](PILOT.md) | Trainable ReLU networks, input noise, label dependence and width | [Reproduction instructions](PILOT.md#reproduce) · [All results](results/) |
 
 ```sh
