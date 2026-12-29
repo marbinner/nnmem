@@ -13096,6 +13096,18 @@ const research = {
       "The same projection varies across all five abelian groups of order 16. Unseen-only accuracy was 86.22%, 50.30%, 30.69%, 29.73% and 21.02% as the number of nonconstant real characters fell from 15 to one. The last lost to a label-only control. Two nonabelian groups with seven such characters differed by 11.28 points."
     ],
     [
+      "F53",
+      "Proved and checked",
+      "studies/07-references.md#exact-error-of-the-query-estimator",
+      "A single prediction can be corrected without a split mask or test batch. Sixteen balanced reference triples gave 71.36% unseen accuracy versus 2.59% raw for a bias-free ReLU on four-bit addition, using up to 113 model calls. The exact relative mean squared deviation from full centering falls from 0.4375 for independent references to 0.2622 with balance."
+    ],
+    [
+      "F54",
+      "Measured",
+      "studies/07-references.md",
+      "Perfect training accuracy, radically different hidden predictions. All 432 networks fit every training answer. On four-bit addition, unseen-only residual accuracy was 84.87% for a biased ReLU, 8.25% for the same network with GELU, 22.36% for a second ReLU layer and 6.27% for one transformer block."
+    ],
+    [
       "F42",
       "Proved and checked",
       "studies/10-encoding.md",
