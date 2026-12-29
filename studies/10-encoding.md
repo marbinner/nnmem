@@ -1,6 +1,6 @@
 # 10 · One redundant sign changes an exponential width bound
 
-[Exact constructions](../results/encoding_exact.csv) · [Bounds up to length 128](../results/encoding_width.csv) · [Code](../experiments/encoding.py) · [Cost of cancellation](10-cancellation.md)
+[Exact constructions](../results/encoding_exact.csv) · [Bounds up to length 128](../results/encoding_width.csv) · [Code](../experiments/encoding.py) · [Cost of cancellation](10-cancellation.md) · [ReLU training](10-training.md)
 
 Add $k$ symbols modulo four. Encode each one using two signs. Append their product as a third coordinate. This changes neither the information in the input nor the function we ask the network to predict.
 

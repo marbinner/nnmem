@@ -13112,6 +13112,18 @@ const research = {
       "Proved and checked",
       "studies/10-cancellation.md",
       "Minimizing cancellation removes the width advantage. On the four-symbol task every exact power network minimizing the expected sum of absolute neuron contributions ignores the extra sign. For length k ≥ 4 it requires at least 2ᵏ units. The minimum cost is explicit for every squared-error tolerance."
+    ],
+    [
+      "F47",
+      "Proved and checked",
+      "studies/10-training.md",
+      "Each missing sign has an exponential price in a shallow ReLU network. With b positions lacking the redundant sign, exact scores cost at least 2^(b/2) in the sum of output lengths times incoming one-norms. A construction matches the exponential base."
+    ],
+    [
+      "F48",
+      "Proved and checked",
+      "studies/10-training.md#numerical-checks",
+      "Polynomial versus exponential gradient descent time with the same initialized ReLU network. A structured counting initialization and one example per integer sum suffice with all extra signs. At length five, training on 16 words gave 1,024/1,024 correct versus 272/1,024 after the same 9,699,643 steps. The asymptotic result is proved separately."
     ]
   ]
 };

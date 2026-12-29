@@ -2,7 +2,7 @@
 
 [Interactive experiments](https://marbinner.github.io/nnmem/) · [Full findings index](README.md#findings) · [Reproduction guide](README.md#reproduce-the-studies)
 
-**Which facts about a learning problem survive when we hold the information in the data fixed?** Here are the three results I would build the next experiments around. The first is a theorem about representation. The second is a controlled neural experiment with a mathematical baseline. The third combines an identifiability theorem and an intervention on trained networks.
+**Which facts about a learning problem survive when we hold the information in the data fixed?** Here are the three results I would build the next experiments around. The first links representation to training dynamics. The second is a controlled neural experiment with a mathematical baseline. The third combines an identifiability theorem and an intervention on trained networks.
 
 | What changed? | What stayed fixed? | Main result |
 |---|---|---|
@@ -27,6 +27,8 @@ For the **three-sign input**, $4\binom{k+2}{3}$ units suffice for zero error. At
 **Why this works.** The original $2k$ signs are independent. Collect correlations with products of $r$ first signs and $k-r$ second signs into a matrix. Each hidden unit gives rank at most one. The target gives a scaled permutation matrix with $\binom{k}{r}$ equal singular values. Adding the product sign breaks the rank restriction and makes every centered single-symbol lookup available. A network can interpolate on the first symbol and counts of the remaining symbols. That construction works for any fixed finite abelian group with all centered lookups.
 
 **The catch is cancellation.** The compact formulas can involve enormous terms that nearly cancel. If we minimize the expected sum of absolute neuron contributions over all exact solutions, every minimizer ignores the extra sign. For $k\ge4$ those solutions need at least $2^k$ units. We have a sharp optimum for this particular cost. It would take separate evidence to conclude an optimizer prefers it.
+
+**Does this extend to ordinary ReLUs?** A [separate result](studies/10-training.md) gives an exponential versus polynomial gradient descent time separation with a shared, deliberately structured initialization. With the extra sign, one example per possible integer sum suffices for correct classification of every word. At length five the enriched model trained on 16 words got all 1,024 right. The two-sign model got 272 right after the same 9,699,643 updates. Both layers trained, but the counting features hardly moved. The short runs check the construction. The separation at large lengths comes from the proof.
 
 [Width proof](studies/10-encoding.md) · [Cancellation theorem](studies/10-cancellation.md) · [Certificates](results/encoding_exact.csv) · [Tests](test_encoding.py)
 

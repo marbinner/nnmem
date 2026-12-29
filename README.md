@@ -83,10 +83,12 @@ The numbers below are stable references. **Proved** means the result follows und
 | F42 | [Proved and checked](studies/10-encoding.md) | **One redundant sign changes an exponential width requirement to a polynomial upper bound.** To add 32 symbols modulo four, a shallow power network with two sign coordinates needs at least 601,080,390 units for exact scores. Appending the product of the signs gives an exact construction with 23,936. At that width the original inputs force at least 99.9858% of zero-predictor MSE. |
 | F43 | [Proved and checked](studies/10-encoding.md#upper-bound-with-all-centered-lookups) | **Every fixed finite abelian group admits a polynomial-width construction** with all centered symbol lookups available. At alphabet size q ≥ 3, q times the number of possible tail histograms suffices. This is an existence theorem for powers of degree equal to word length. |
 | F44 | [Proved and checked](studies/10-cancellation.md) | **Minimizing cancellation removes the width advantage.** On the four-symbol task every exact power network minimizing the expected sum of absolute neuron contributions ignores the extra sign. For length k ≥ 4 it requires at least 2ᵏ units. The minimum cost is explicit for every squared-error tolerance. |
+| F47 | [Proved and checked](studies/10-training.md) | **Each missing sign has an exponential price in a shallow ReLU network.** With b positions lacking the redundant sign, exact scores cost at least 2^(b/2) in the sum of output lengths times incoming one-norms. A construction matches the exponential base. |
+| F48 | [Proved and checked](studies/10-training.md#numerical-checks) | **Polynomial versus exponential gradient descent time with the same initialized ReLU network.** A structured counting initialization and one example per integer sum suffice with all extra signs. At length five, training on 16 words gave 1,024/1,024 correct versus 272/1,024 after the same 9,699,643 steps. The asymptotic result is proved separately. |
 
 ## Open questions
 
-Work in progress · [03c · An additive time prediction](studies/03-offset-predictions.md) · [04 · Search on real inputs](studies/04-confirmation-plan.md)
+Work in progress · [03c · An additive time prediction](studies/03-offset-predictions.md) · [04 · Search on real inputs](studies/04-confirmation-plan.md) · [07d · Single-query predictions](studies/07-reference-plan.md)
 
 - **Q01 · From the first step to the whole trajectory.** Can evolving directional sensitivity explain the signed prediction error in F12? Compare a constant kernel, a scalar rescaling and a freshly measured kernel at matched checkpoints.
 - **Q02 · From one pair to interacting pairs.** Which cross-pair correlations invalidate F04? Keep the random bits fixed while tuning the cross-pair inner products.
@@ -118,6 +120,7 @@ Use Python 3.12 and install `requirements.txt` in a virtual environment. No GPU 
 | [08 · Random signs in composition](studies/08-composition.md) | Entropy, optimal generalization and a gradient trajectory | [Protocol](studies/08-predictions.md) · [Proofs](studies/08-proof.md) · [Code](experiments/composition.py) · [5,760 graph records](results/composition_graph.csv) · [1,440 checkpoints](results/composition_learning.csv) |
 | [09 · New word lengths](studies/09-transfer.md) | Binary ambiguity, sign barriers and decoding from one anchor | [Protocol](studies/09-predictions.md) · [Proof](studies/09-roots.md) · [Code](experiments/word_transfer.py) · [384 outcomes](results/word_transfer.csv) · [Root counts](results/roots.csv) |
 | [10 · Redundant sign](studies/10-encoding.md) | Exact rational networks, width bounds and the cost of cancellation | [Code](experiments/encoding.py) · [17 certificates](results/encoding_exact.csv) · [Width](results/encoding_width.csv) · [Cost](studies/10-cancellation.md) · [Values](results/cancellation.csv) |
+| [10c · ReLU training time](studies/10-training.md) | Parameter cost, gradient bounds and a matching training design | [Code](experiments/relu_bounds.py) · [256 bound values](results/relu_bounds.csv) · [20 short fits](results/relu_gd.csv) |
 | [Pilot](PILOT.md) | Trainable ReLU networks, input noise, label dependence and width | [Reproduction instructions](PILOT.md#reproduce) · [All results](results/) |
 
 ```sh
