@@ -10,6 +10,11 @@ const lr = slider('lr','Learning rate η',.01,.99,.05);
 const steps = c => c === 1 ? Infinity : c === 0 ? 1 : Math.ceil(Math.log(.05)/(2*Math.log(c)));
 const labels = option('labels','Training labels',['True parity','Shuffled'],1);
 
+const baseNames=['Cyclic','Dihedral','Permuted','Left','Right','Constant'];
+const densityLevels=[0.1,0.25,0.4,0.5,0.6,0.75,1,1.5,2,3];
+const selector=(name,label,marks,initial)=>({...slider(name,label,0,marks.length-1,initial,1),marks});
+const probability=x=>(100*x).toFixed(2)+'%';
+
 // Each row is the x value followed by the two plotted values.
 const studies = [
   {
@@ -172,6 +177,49 @@ const studies = [
         axis:'Adam updates · recorded checkpoints',discrete:true,point:8,readOnly:true,unitScale:accuracy,adaptive:!accuracy,
         stats:[[fmt(last[1]),names[0]+' · step 600'],[fmt(last[2]),names[1]+' · step 600']],
         text:text+' Values are means over 12 starts on the Mixed operation.'};
+    }
+  },
+  {
+
+    id:'threshold',code:'08',title:'Transfer threshold',report:'studies/08-composition.md',
+    inputs:[option('base','Compare with cyclic addition',baseNames.slice(1),2),
+            option('measure','Measurement',['Test accuracy','Bits per sign','Largest component'],0),
+            option('size','Base symbols',[8,16,32,64,128,256],5),
+            selector('density','Examples per hidden sign · c',densityLevels,6)],
+    method:'Each ordered pair has a fair hidden sign. A training triple reveals the product of two of them. We know which signs interact. Each triple is independently shown with probability c divided by the number of symbols. A path through training examples determines the answer. The curves show optimal accuracy for a withheld query, independent observed bits per hidden sign, or the fraction of hidden signs in the largest connected component. Each point averages 16 masks. The horizontal axis spaces the ten measured densities evenly. Left returns the first operand, Right returns the second, and Constant returns zero. Permuted adds the first operand to a fixed shuffle of the second.',
+    file:'composition_graph_summary.csv',
+    compute({base,measure,size,density}){
+      const m=8*2**size, names=['Cyclic',baseNames[base+1]];
+      const [a,b]=names.map(name=>research.graph[name.toLowerCase()+m]);
+      const rows=a.map((r,i)=>[r[0],r[1+measure],b[i][1+measure]]);
+      const fmt=measure===1?v=>v.toFixed(4):probability;
+      const [c,x,y]=rows[density];
+      const title=['Best possible accuracy','Independent bits per sign','Largest component fraction'][measure];
+      const text=measure===2?
+        (base===2?'For Left, edges never leave their row. The largest component can contain at most 1/'+m+' of all hidden signs. Every valid query also stays in its own row.':'A query has a specific pair of endpoints. The size of the largest connected component alone does not give test accuracy.'):
+        'At c = '+c+', the limiting '+(measure===0?'accuracy':'information')+' as the tables grow is '+fmt(a[density][4+measure])+(base===4?' for cyclic addition and '+fmt(b[density][4+measure])+' for Constant. ':' for both operations. ')+(base===4?'The constant operation is unbalanced. Its transfer curve crosses that of addition.':'Both tables are balanced. Their limiting accuracy rises above guessing only when c exceeds 0.5.');
+      return {rows,title,names,axis:'Examples per hidden sign · recorded densities',discrete:true,point:density,pointKey:'density',unitScale:true,
+        stats:[[fmt(x),'Cyclic · '+m+' symbols'],[fmt(y),names[1]+' · '+m+' symbols']],text};
+    }
+  },
+  {
+    id:'signed',code:'08b',title:'Signed gradients',report:'studies/08-composition.md#which-learner-can-use-the-information',
+    inputs:[option('base','Base operation',baseNames,0),
+            option('size','Base symbols',[8,16],1),
+            option('density','Examples per hidden sign · c',[0.5,1,2],1),
+            option('trace','Show',['Test vs limit','Test vs theory','Train vs theory'],0)],
+    method:'A trainable scalar represents each hidden sign. On a revealed edge with sign Y the training loss is half the squared difference of the two endpoint weights after multiplying the second by Y. We use gradient descent and predict the sign of their product. The finite-step theory comes from the covariance of the updated weights. The limit is optimal test accuracy for the four sampled masks. Each measurement averages 256 Gaussian starts per mask. The horizontal axis spaces checkpoints evenly.',
+    file:'composition_learning_summary.csv',
+    compute({base,size,density,trace}){
+      const key=baseNames[base].toLowerCase()+(8*2**size)+'-'+2**density;
+      const table=research.learning[key];
+      const rows=table.map(r=>[r[0],r[trace===2?5:2],r[[3,1,4][trace]]]);
+      const names=['Measured',trace===0?'Optimal':'Predicted'];
+      const last=rows.at(-1);
+      return {rows,title:trace===2?'Training accuracy':'Unseen accuracy',names,
+        axis:'Gradient steps · recorded checkpoints',discrete:true,point:9,readOnly:true,unitScale:true,
+        stats:[[probability(last[1]),'At 256 steps'],[probability(last[2]),trace===0?'Optimal test':'Finite-step theory']],
+        text:'With '+baseNames[base]+', the predicted test accuracy at step 256 is '+probability(table.at(-1)[1])+'. '+(trace===0?'Only a path of at most twice the step count can give this learner an advantage on an unseen example.':'Near-overlap is expected. The prediction averages over all Gaussian starts, while the measurements use 256 per mask.')};
     }
   },
   {
@@ -350,11 +398,11 @@ function setStudy(next) {
         update();
       });
     } else {
-      block.innerHTML=`<div class="field-label"><label for="${name}">${label}</label><output for="${name}"></output></div><input type="range" id="${name}" min="${min}" max="${max}" step="${field.step}" value="${initial}"><div class="limits"><span>${min}</span><span>${max}</span></div>`;
+      block.innerHTML=`<div class="field-label"><label for="${name}">${label}</label><output for="${name}"></output></div><input type="range" id="${name}" min="${min}" max="${max}" step="${field.step}" value="${initial}"><div class="limits"><span>${field.marks?.[0]??min}</span><span>${field.marks?.at(-1)??max}</span></div>`;
       const input=block.querySelector('input');
       function display(){
         state[name]=input.valueAsNumber;
-        block.querySelector('output').value=state[name].toFixed(field.step>=1?0:field.step===.001?3:2);
+        block.querySelector('output').value=field.marks?.[state[name]]??state[name].toFixed(field.step>=1?0:field.step===.001?3:2);
         input.style.setProperty('--val',(state[name]-min)*100/(max-min)+'%');
       }
       input.oninput=()=>{display();update()};
