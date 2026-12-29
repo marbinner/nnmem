@@ -45,6 +45,8 @@ The numbers below are stable references. **Proved** means the result follows und
 
 ## Open questions
 
+Work in progress · [03 · Mathematical predictions for shrinking bias](studies/03-predictions.md) · [04 · Search plan on real inputs](studies/04-search-plan.md)
+
 - **Q01 · From the first step to the whole trajectory.** Can evolving directional sensitivity explain the signed prediction error in F12? Compare a constant kernel, a scalar rescaling and a freshly measured kernel at matched checkpoints.
 - **Q02 · From one pair to interacting pairs.** Which cross-pair correlations invalidate F04? Keep the random bits fixed while tuning the cross-pair inner products.
 - **Q03 · Symmetry breaking.** Can the even part of a model's response predict the speedup in F07? Vary the bias continuously and hold the input distribution fixed.
