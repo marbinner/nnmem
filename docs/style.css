@@ -154,3 +154,8 @@ footer .brand{font-size:20px;color:white}
 @media(max-width:600px){.feature{display:grid;grid-template-columns:1fr auto;font-size:13px;gap:6px 14px}.feature span{grid-column:1}.feature .icon{grid-area:1/2/3/3}}
 [data-key="measure"] .choice{display:grid;grid-template-columns:repeat(2,1fr)}
 .choice button:disabled{opacity:.38;cursor:default}
+
+.choice:has(button:nth-child(5)){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+[data-key=base] .choice:has(button:nth-child(5)):not(:has(button:nth-child(6))) button:last-child{grid-column:span 2}
+@media(max-width:390px){.choice:has(button:nth-child(6)) button{padding:4px 2px}.stats:has(div small) small{white-space:normal}}
+[data-key=measure] .choice:has(button:nth-child(3):last-child) button:last-child{grid-column:span 2}
